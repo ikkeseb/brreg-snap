@@ -6,6 +6,18 @@ Browser-specific lines are prefixed `[chrome]` / `[firefox]`.
 
 ## [Unreleased]
 
+### Changed
+
+- The answer now arrives in the manner of its tone: checks are drawn, a
+  warning is pressed in and a serious verdict is stamped.
+- The panel shows where you move: the tab underline travels, tabs and
+  drilled-into companies slide in from their side, and buttons and rows
+  respond to a press. All of it is off with reduced motion.
+
+### Fixed
+
+- Switching tabs in the panel no longer loses the scroll position.
+
 ## [1.6.4] — 2026-11-18
 
 ### Fixed

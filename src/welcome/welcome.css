@@ -209,7 +209,28 @@ html {
   border-top: 1px solid var(--rule);
   text-wrap: pretty;
 }
-.privacy .glyph { color: var(--ink-3); }
+.privacy .glyph { margin-right: 6px; vertical-align: -2px; color: var(--ink-3); }
+/* The first look plays the two examples one after the other: the calm
+   card is checked off, then the loud one is stamped (brreg.css, motion).
+   Over within a second, lag included. */
+.reveal .example:nth-child(2) { --lag: 280ms; }
+/* While it waits it sits as it will rest; its stamp and press lift off
+   the page first, where the popup's start already raised. */
+.reveal .example:nth-child(2) .answer--danger { animation-name: stamp-lift; }
+.reveal .example:nth-child(2) :is(.answer__seal, .ledger-row[data-tone="danger"] dt .glyph) {
+  animation-name: press-lift;
+}
+@keyframes stamp-lift {
+  0% { transform: none; animation-timing-function: var(--ease); }
+  30% { transform: scale(1.06); animation-timing-function: cubic-bezier(.5, 0, .9, .6); }
+  66% { transform: scale(.985); animation-timing-function: var(--ease); }
+  100% { transform: none; }
+}
+@keyframes press-lift {
+  0% { transform: none; animation-timing-function: var(--ease); }
+  35% { transform: scale(1.35); }
+  100% { transform: none; }
+}
 
 .app--welcome .foot {
   margin: 0;

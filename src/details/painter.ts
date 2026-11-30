@@ -55,7 +55,7 @@ import {
 import type { ResolutionMethod } from '../lib/resolution-method.js';
 import type { CompanyData } from '../lib/company-load.js';
 import { setupTabs, type Tablist } from './tabs.js';
-import type { PanelIntents, PanelPainter, ResultPaint } from './view.js';
+import type { PanelIntents, PanelNav, PanelPainter, ResultPaint } from './view.js';
 
 export type PanelState = 'loading' | 'result' | 'picker' | 'empty' | 'error' | 'search';
 type AnswerAttr = 'ok' | 'warn' | 'danger' | 'pick' | 'empty' | 'loading';
@@ -152,6 +152,8 @@ export function createPanelPainter(
   // the orgnr that drill-in is for: a load of anything else ends it.
   let drillFrom: string | undefined;
   let drillTo: string | undefined;
+  // Which side the result of the load in flight comes in from.
+  let nav: PanelNav | undefined;
   let aside: SearchAside | undefined;
   // A heal that came while the search view was open (ResultPaint.heal).
   let deferredHeal: ResultPaint | undefined;
@@ -176,6 +178,10 @@ export function createPanelPainter(
     body.dataset.answer = answer;
     setBusy(next === 'loading');
     main.classList.remove('reveal');
+    delete main.dataset.nav;
+    // Every state paint replaces the dossier.
+    tabs?.dispose();
+    tabs = undefined;
   }
 
   // A rebuilt block drops the control a keyboard user was on. Find the
@@ -292,6 +298,7 @@ export function createPanelPainter(
 
   function openSearch(): void {
     if (aside) return;
+    tabs?.settle();
     const nodes = document.createDocumentFragment();
     nodes.append(...main.childNodes);
     aside = { nodes, state, answer: answerAttr, backHidden: roots.back.hasAttribute('hidden') };
@@ -476,8 +483,8 @@ export function createPanelPainter(
   function openTab(key: TabKey): void {
     selectedTab = key;
     tabs?.activateByKey(key);
-    intents.selectTab(key);
     scrollToTabs();
+    intents.selectTab(key);
   }
 
   // Land on the tabs: they sit right under the compact head, which
@@ -554,9 +561,9 @@ export function createPanelPainter(
     main.replaceChildren(...top.nodes, tablist, region);
     tabs = setupTabs(tablist, {
       initial: selectedTab,
+      beforeSelect: holdTabs,
       onSelect: (key) => {
         if (isTabKey(key)) selectedTab = key;
-        holdTabs();
         intents.selectTab(key);
       },
     });
@@ -602,6 +609,8 @@ export function createPanelPainter(
     paintBack();
     // A heal swaps in the figures quietly: no reveal animation.
     paintResult(view, paint, !paint.heal);
+    if (nav && !paint.heal) main.dataset.nav = nav;
+    nav = undefined;
     badge(paint.tabId, view);
     if (landOnTab) {
       landOnTab = false;
@@ -623,6 +632,7 @@ export function createPanelPainter(
       closeSearch(false);
       lastOrgnr = orgnr;
       if (orgnr !== drillTo) drillFrom = undefined;
+      nav = opts.nav;
       shown = undefined;
       watchIdent(undefined);
       setState('loading', 'loading');
@@ -665,6 +675,8 @@ export function createPanelPainter(
       });
       // The top and the footer are rebuilt; a focused control in them
       // (a copy button, «Feil bedrift?», «Oppdater») is found again.
+      // A quiet swap: the rebuilt blocks must not arrive again.
+      main.classList.remove('reveal');
       rebuildKeepingFocus(
         () => [...(shown?.top ?? []), foot],
         () => {

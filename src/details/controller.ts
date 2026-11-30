@@ -37,7 +37,7 @@ import {
 import type { RejectOutcome } from '../lib/ui/reject-flow.js';
 import { hostOf, type TabContext } from '../lib/ui/resolve-tab.js';
 import type { PanelHistory } from './history.js';
-import type { PanelIntents, PanelPainter, ResultFocus } from './view.js';
+import type { PanelIntents, PanelNav, PanelPainter, ResultFocus } from './view.js';
 
 export interface ControllerDeps {
   // Built with the controller's intents, so the painter can call back.
@@ -196,6 +196,8 @@ export function createPanelController(deps: ControllerDeps): PanelController {
       // A drill-in or a Back within a group: hand the tree in hand to
       // company-load, which uses it when the orgnr sits in it.
       reuseTree?: boolean;
+      // A move along the panel's history; a retry of it is the same move.
+      nav?: PanelNav;
     } = {},
   ): Promise<void> {
     // If a second sync lands while this one is still in flight, the
@@ -207,12 +209,13 @@ export function createPanelController(deps: ControllerDeps): PanelController {
     if (method !== undefined) currentMethod = method;
     // «Prøv igjen» is a user-initiated transition: the result (or the
     // error band again) takes focus from the button it tore down.
+    const nav = opts.nav ? { nav: opts.nav } : {};
     lastLoad = () => {
-      void loadOrgnr(orgnr, method, { focus: 'heading' });
+      void loadOrgnr(orgnr, method, { focus: 'heading', ...nav });
     };
     const host = currentHost;
     leaveResult();
-    painter.loading(orgnr, { kobling: koblingInPlay(currentMethod, host) });
+    painter.loading(orgnr, { kobling: koblingInPlay(currentMethod, host), ...nav });
     painter.setBack(false);
     // Read when the paint happens, not when the load starts: the user
     // may have clicked into the page meanwhile.
@@ -492,7 +495,7 @@ export function createPanelController(deps: ControllerDeps): PanelController {
       if (!isValidOrgnr(orgnr)) return;
       currentHost = undefined;
       history.setOrgnr(orgnr, 'drill-in', undefined, { push: true, tabId: followedTabId });
-      void loadOrgnr(orgnr, 'drill-in', { focus: 'heading', reuseTree: true });
+      void loadOrgnr(orgnr, 'drill-in', { focus: 'heading', reuseTree: true, nav: 'forward' });
     },
 
     back(): void {
@@ -626,6 +629,7 @@ export function createPanelController(deps: ControllerDeps): PanelController {
     // restored view isn't about.
     restore(state): void {
       const entry = history.entryOf(state);
+      const nav = history.moved(state);
       if (entry?.tabId === undefined || entry.tabId !== followedTabId) {
         followedTabId = undefined;
       }
@@ -635,6 +639,7 @@ export function createPanelController(deps: ControllerDeps): PanelController {
         void loadOrgnr(orgnr, entry?.method ?? UNKNOWN_URL_METHOD, {
           focus: 'heading',
           reuseTree: true,
+          ...(nav ? { nav } : {}),
         });
         // Re-activate the tab the restored entry's URL records, so the
         // selected tab matches the ?tab= it was left on instead of

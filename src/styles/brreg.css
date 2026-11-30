@@ -68,6 +68,8 @@
   /* motion */
   --ease: cubic-bezier(.2, .7, .2, 1);
   --t-fast: 120ms;
+  --t-move: 240ms;                       /* something travels: the tab underline, a view */
+  --ease-pop: cubic-bezier(.3, 1.6, .5, 1);  /* the seal lands with a small overshoot */
 }
 
 /* ---------- tokens: light (default) -----------------------------------
@@ -479,12 +481,22 @@
 /* ---------- tabs --------------------------------------------------------
    <div role="tablist" class="tabs"><button role="tab" class="tab"
    aria-selected aria-controls>Personer <span class="tab__count">6</span> */
-.tabs { display: flex; gap: 18px; margin: 16px var(--gut) 0; border-bottom: 1px solid var(--rule); }
+.tabs { position: relative; display: flex; gap: 18px; margin: 8px var(--gut) 0; border-bottom: 1px solid var(--rule); }
+/* the top padding keeps the labels clear of the compact head on a landing */
 .tab {
-  padding: 0 0 9px; margin-bottom: -1px; border: 0; border-bottom: 2px solid transparent;
+  padding: 8px 0 9px; margin-bottom: -1px; border: 0; border-bottom: 2px solid transparent;
   background: none; color: var(--ink-2); font-weight: 500; white-space: nowrap; cursor: pointer;
 }
 .tab[aria-selected="true"] { color: var(--ink); font-weight: 700; border-bottom-color: var(--ink); }
+/* One underline that travels: details/tabs.ts measures the selected tab
+   (--ink-x, --ink-w) and adds .tabs--ink, which takes over from the
+   per-tab border; .tabs--slide (the first switch) lets it move. */
+.tabs--ink .tab[aria-selected="true"] { border-bottom-color: transparent; }
+.tabs--ink::after {
+  content: ""; position: absolute; left: 0; bottom: -1px; height: 2px;
+  width: var(--ink-w, 0); transform: translateX(var(--ink-x, 0)); background: var(--ink);
+}
+.tabs--slide::after { transition: transform var(--t-move) var(--ease), width var(--t-move) var(--ease); }
 .tab__count { margin-left: 3px; font: var(--t-cap); font-weight: 500; color: var(--ink-3); font-variant-numeric: tabular-nums; }
 @container (max-width: 340px) {
   .tabs { gap: 0; justify-content: space-between; }
@@ -676,7 +688,7 @@ button.ent { padding: 0; border: 0; background: none; color: inherit; text-align
 .stick .answer__seal .glyph { width: 10px; height: 10px; }
 .stick__name { flex: 1; min-width: 0; font-weight: 800; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .stick__num { color: var(--ink-2); }
-.stick + .tabs { margin-top: 12px; }
+.stick + .tabs { margin-top: 4px; }
 
 
 /* ---------- auto-sync consent (panel) --------------------------------------
@@ -772,14 +784,124 @@ button.ent { padding: 0; border: 0; background: none; color: inherit; text-align
 
 
 /* ---------- motion: content arrival ----------------------------------------
-   The answer lands with the identity; the rest rises 4 px, 30 ms apart.
-   Add .reveal to the content container when data replaces the skeleton. */
-.reveal > * { animation: arrive 320ms var(--ease) both; }
-.reveal > :nth-child(3) { animation-delay: 30ms; }
-.reveal > :nth-child(4) { animation-delay: 60ms; }
-.reveal > :nth-child(5) { animation-delay: 90ms; }
-.reveal > :nth-child(n + 6) { animation-delay: 120ms; }
+   Add .reveal to the content container when data replaces the skeleton
+   (ui.md § motion). The identity lands first, the answer arrives in the
+   manner of its tone, then the ledger is read off row by row. A warning
+   and anything focusable is on the page from the first frame, so a block
+   only moves; opacity, a late start and a drawn line are for the plain
+   text and marks of what is in order. --lag offsets a whole sequence
+   (the welcome page's two cards). Keyframes state where something comes
+   FROM, so with animation off every element is simply in place. */
+.reveal > * { animation: rise 320ms var(--ease) var(--lag, 0ms) both; }
+.reveal > :nth-child(3) { animation-delay: calc(var(--lag, 0ms) + 60ms); }
+.reveal > :nth-child(n + 4) { animation-delay: calc(var(--lag, 0ms) + 120ms); }
+@keyframes rise { from { transform: translateY(4px); } }
 @keyframes arrive { from { opacity: 0; transform: translateY(4px); } }
+@keyframes fade { from { opacity: 0; } }
+
+/* ok: the divider is ruled left to right, the seal lands, the check is
+   drawn. Quiet: nothing larger than the seal moves. */
+.reveal .answer--ok, .reveal .answer--warn { position: relative; isolation: isolate; }
+.reveal .answer--ok::before, .reveal .answer--warn::before {
+  content: ""; position: absolute;
+  transform: scaleX(0); transform-origin: right;
+  animation: uncover 440ms var(--ease) calc(var(--lag, 0ms) + 60ms) both;
+}
+.reveal .answer--ok::before { left: 0; right: 0; top: -1px; height: 1px; background: var(--paper); }
+/* warn: the band has its tint from the start; a second coat lies over
+   it, under the text, and soaks away. Thin enough that the small notes
+   keep 4.5:1 under it. */
+.reveal .answer--warn::before {
+  z-index: -1; inset: 0; transform: none; opacity: 0;
+  background: color-mix(in oklab, var(--tone) 5%, transparent);
+  animation: soak 440ms var(--ease) var(--lag, 0ms) both;
+}
+@keyframes uncover { from { transform: scaleX(1); } }
+@keyframes soak { from { opacity: 1; } }
+.reveal :is(.answer--ok, .example[data-answer="ok"]) .answer__seal {
+  animation: seal 380ms var(--ease-pop) calc(var(--lag, 0ms) + 120ms) both;
+}
+@keyframes seal { from { opacity: 0; transform: scale(.3); } }
+/* a warning's seal and glyphs are pressed down onto the page */
+.reveal :is(.answer--warn, .example[data-answer="danger"]) .answer__seal,
+.reveal .ledger-row:is([data-tone="warn"], [data-tone="danger"]) dt .glyph {
+  animation: press 340ms var(--ease-pop) var(--lag, 0ms) both;
+}
+@keyframes press { from { transform: scale(1.35); } }
+
+/* danger: the verdict is stamped. It comes down from just above the page,
+   presses a hair past its size and settles; once, no flashing. */
+.reveal > .answer--danger, .reveal .example__card .answer--danger {
+  animation: stamp 380ms linear var(--lag, 0ms) both;
+}
+@keyframes stamp {
+  0% { transform: scale(1.06); animation-timing-function: cubic-bezier(.5, 0, .9, .6); }
+  52% { transform: scale(.985); animation-timing-function: var(--ease); }
+  100% { transform: none; }
+}
+
+/* the ledger is read off: the labels stay where the skeleton had them,
+   each row's value arrives and then its ✓ is drawn. A row with a warning
+   or a finding is there at once, and a row's way out (a link, «Feil
+   bedrift?») never fades. */
+.reveal > .ledger { animation: none; }
+.reveal .ledger-row { --row: 0; }
+.reveal .ledger-row:not([data-tone="warn"], [data-tone="danger"], .ledger-row--danger-value) dd {
+  animation: arrive 260ms var(--ease) calc(var(--lag, 0ms) + 90ms + var(--row) * 55ms) both;
+}
+.reveal .ledger-row--act:not([data-tone="warn"], [data-tone="danger"], .ledger-row--danger-value) dd { animation-name: rise; }
+.reveal .ledger-row--act:not([data-tone="warn"], [data-tone="danger"], .ledger-row--danger-value) :is(.ledger-row__value, .ledger-row__note) {
+  animation: fade 260ms var(--ease) calc(var(--lag, 0ms) + 90ms + var(--row) * 55ms) both;
+}
+.reveal .ledger-row:nth-child(2) { --row: 1; }
+.reveal .ledger-row:nth-child(3) { --row: 2; }
+.reveal .ledger-row:nth-child(4) { --row: 3; }
+.reveal .ledger-row:nth-child(5) { --row: 4; }
+.reveal .ledger-row:nth-child(n + 6) { --row: 5; }
+.reveal :is(.ledger-row[data-tone="ok"] dt .glyph, .answer--ok .answer__seal .glyph) {
+  stroke-dasharray: 15 24;               /* g-ok's path is 14.3 units long */
+  animation: draw 300ms var(--ease) calc(var(--lag, 0ms) + 200ms + var(--row, 0) * 55ms) both;
+}
+@keyframes draw { from { stroke-dashoffset: 15; opacity: 0; } 20% { opacity: 1; } }
+
+
+/* ---------- motion: moving around the panel ------------------------------
+   A tab or a drilled-into company comes from the side it lies on, so
+   Back reads as back. details/tabs.ts and painter.ts set the attributes.
+   The travel plus a focus ring (4 px) fits the 16 px gutter, so nothing
+   is cut off at either edge. */
+.app--panel main { overflow-x: clip; }
+[role="tabpanel"][data-enter="next"], .reveal[data-nav="forward"] > :not(.ledger, .answer--danger) {
+  animation: from-right var(--t-move) var(--ease) both;
+}
+[role="tabpanel"][data-enter="prev"], .reveal[data-nav="back"] > :not(.ledger, .answer--danger) {
+  animation: from-left var(--t-move) var(--ease) both;
+}
+@keyframes from-right { from { transform: translateX(12px); } }
+@keyframes from-left { from { transform: translateX(-12px); } }
+/* the compact head settles as the identity leaves; it carries the seal */
+.stick:not([hidden]) { animation: drop 200ms var(--ease) both; }
+@keyframes drop { from { transform: translateY(-6px); } }
+/* the equity share fills when Økonomi comes on screen */
+.equity__fill { transform-origin: left; animation: fill 640ms var(--ease) 140ms both; }
+@keyframes fill { from { transform: scaleX(0); } }
+
+
+/* ---------- motion: under the hand -----------------------------------------
+   A press goes down a pixel; a row's chevron leans the way it leads.
+   Under reduced motion neither moves; the colours still answer. */
+.app :is(.konsern, .entity-row, .recent, .back, .text-btn, .orgnr):active { opacity: .65; }
+.pick .kbd { transition: background-color var(--t-fast), color var(--t-fast), transform var(--t-fast) var(--ease); }
+@media (prefers-reduced-motion: no-preference) {
+  .app :is(.btn, .icon-btn, .tab):active { transform: translateY(1px); }
+  .pick:active .kbd { transform: translateY(1px) scale(.9); }
+  .konsern__chev, .entity-row > .icon, .back > .icon { transition: transform 180ms var(--ease); }
+  .konsern:is(:hover, :focus-visible) .konsern__chev,
+  .entity-row:is(:hover, :focus-visible) > .icon { transform: translateX(3px); }
+  .back:is(:hover, :focus-visible) > .icon { transform: translateX(-3px); }
+}
+/* a copy is confirmed by the check being drawn */
+.is-copied .icon--done { stroke-dasharray: 15 24; animation: draw 280ms var(--ease) 40ms both; }
 
 @media (prefers-reduced-motion: reduce) {
   .app *, .app *::before, .app *::after { animation: none !important; transition: none !important; }
@@ -793,6 +915,8 @@ button.ent { padding: 0; border: 0; background: none; color: inherit; text-align
   .answer--danger .answer__support { border-color: CanvasText; }
   .answer__seal { forced-color-adjust: none; background: CanvasText; color: Canvas; }
   .equity__fill { forced-color-adjust: none; background: CanvasText; }
+  .tabs--ink::after { forced-color-adjust: none; background: CanvasText; }
+  .reveal .answer::before { display: none; }
   .toggle[aria-checked="true"] .toggle__track { forced-color-adjust: none; background: Highlight; border-color: Highlight; }
   .sk { forced-color-adjust: none; background: GrayText; }
 }

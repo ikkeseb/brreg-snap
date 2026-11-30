@@ -66,6 +66,9 @@ export function buildLedgerRow(row: LedgerRow, handlers: LedgerHandlers = {}): H
   const actions = row.actions
     .map((a) => buildAction(a, handlers))
     .filter((a): a is HTMLElement => a !== undefined);
+  // A row that can be acted on: its value may fade in, its way out not
+  // (brreg.css § motion).
+  if (actions.length > 0) div.classList.add('ledger-row--act');
   const hasDetail = row.detail !== undefined || row.figures !== undefined || actions.length > 0;
   if (hasDetail) {
     if (!row.inline) dd.append(' ');

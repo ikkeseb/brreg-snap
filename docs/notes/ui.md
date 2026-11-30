@@ -96,7 +96,8 @@ Tvangsavvikling fits as one word at 320 px, 166 px of the frame's 252). Space is
 in the popup, 16 px in the panel. Shape: no elevation anywhere, rules
 separate and fills escalate; `--r` 2 px for inputs, buttons, kbd and
 tags. Motion: `--ease`,
-`--t-fast`; every animation and transition is off under
+`--ease-pop`, `--t-fast`, `--t-move` (§ motion); every animation and
+transition is off under
 `prefers-reduced-motion`. `.app` is a container (`inline-size`) and
 the one breakpoint is 340 px (def-row columns stack, tab counts hide,
 the search icon hides, underenhet rows stack).
@@ -441,6 +442,45 @@ holds, that stays in the status line and the PDF note reads «Andre
 
 Tone never changes: hairlines and ink, a negative cell is
 `.num--neg`, and the section's `data-tone` is the regnskap signal's.
+
+<!-- SECTION: motion -->
+## Motion
+
+Motion says what happened; it never delays it: everything is clickable
+from the first frame, a sequence is over within a second, and
+`prefers-reduced-motion` turns all of it off, the press and hover shifts
+included. A verdict, a warning (band, seal, glyph, row) and anything
+focusable are on the page in full from the first painted frame: they may
+move, be pressed or tinted, but never start transparent, masked, shrunk
+or late, so a block or a panel only ever moves, and fades are for plain
+text and marks that are in order. `tests/e2e/motion.spec.ts` freezes the
+first frame and holds all of this. Keyframes state where an
+element comes from, so the still page is the finished page. All of it is
+in the motion blocks of `src/styles/brreg.css`.
+
+- **Arrival** (`.reveal`, when data replaces the skeleton, never on a
+  heal or a provenance swap) follows the loudness rule: on ok the
+  divider is ruled, the seal lands and the checks are drawn; a warn
+  band has its tint and a thin second coat soaks away (thin, so the
+  popup's small notes keep 4.5:1 under it), its seal pressed down; the
+  danger verdict is stamped once. The ledger keeps its labels
+  and the values in order fill in one by one, around any row with a
+  finding. Nothing flashes or loops.
+- **The panel moves sideways.** One tab underline travels
+  (`details/tabs.ts` measures it, `--ink-x` / `--ink-w`); a panel enters
+  from the side its tab lies on (`data-enter`), a drilled-into company or
+  a browser Forward from the right and the way back from the left
+  (`main#app[data-nav]`). The direction is the history's own: each entry
+  carries its depth and `PanelHistory.moved` compares (details/history.ts);
+  a load that is no such move, or an entry with no depth, gets the plain
+  arrival. The travel plus a focus ring stays inside the 16 px gutter.
+  The compact head settles, the equity bar fills.
+- **Under the hand:** a press moves a button down a pixel, a row's
+  chevron leans the way it leads, a copy's check is drawn.
+
+The welcome page plays its two cards one after the other (`--lag`),
+over within the same second; the waiting card sits at rest, so its stamp
+lifts off the page before it lands.
 
 <!-- SECTION: badge -->
 ## The toolbar badge

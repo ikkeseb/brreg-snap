@@ -97,6 +97,12 @@ function fakeWindow(href = PANEL) {
   return {
     win,
     url: () => new URL(at().href),
+    // The browser's own Forward button: no in-panel control has it.
+    forward(): void {
+      if (idx === stack.length - 1) return;
+      idx += 1;
+      onPop(at().state);
+    },
     setOnPop: (fn: (state: unknown) => void) => {
       onPop = fn;
     },
@@ -142,7 +148,7 @@ interface SetupOptions {
 }
 
 function setup(opts: SetupOptions = {}) {
-  const { win, url, setOnPop } = fakeWindow(opts.href);
+  const { win, url, forward, setOnPop } = fakeWindow(opts.href);
   const fake = fakePainter();
   const focus = { has: opts.hasFocus ?? true };
   const pending: Array<ReturnType<typeof deferred<CompanyData>>> = [];
@@ -182,7 +188,7 @@ function setup(opts: SetupOptions = {}) {
   };
   const controller = createPanelController(deps);
   setOnPop((state) => controller.restore(state));
-  return { controller, intents: controller.intents, deps, url, focus, pending, access, loaded, ...fake };
+  return { controller, intents: controller.intents, deps, url, forward, focus, pending, access, loaded, ...fake };
 }
 
 describe('load races', () => {
@@ -354,6 +360,83 @@ describe('drill-in and Back', () => {
     expect(painter.selectTab).toHaveBeenLastCalledWith('personer');
     expect(painter.setBack).toHaveBeenLastCalledWith(false);
     expect(url().searchParams.get('orgnr')).toBe(DNB);
+  });
+
+  it('each load says which way it lies: drill-in, Back, Forward, and none for the rest', async () => {
+    const { controller, intents, painter, forward, pending } = setup({ manualLoads: true });
+    const nav = () => vi.mocked(painter.loading).mock.lastCall![1].nav;
+    const land = async (orgnr: string) => {
+      pending.at(-1)!.resolve(company(orgnr));
+      await settle();
+    };
+    controller.follow(companyView(DNB, 'www.dnb.no'));
+    expect(nav()).toBeUndefined();
+    await land(DNB);
+    intents.drill(EQUINOR);
+    expect(nav()).toBe('forward');
+    await land(EQUINOR);
+    intents.back();
+    expect(nav()).toBe('back');
+    await land(DNB);
+    forward();
+    expect(nav()).toBe('forward');
+    await land(EQUINOR);
+    // The second Back is still a Back.
+    intents.back();
+    expect(nav()).toBe('back');
+    await land(DNB);
+    // A selected tab rewrites the entry; it stays where it was.
+    intents.selectTab('personer');
+    forward();
+    expect(nav()).toBe('forward');
+    await land(EQUINOR);
+    // «Oppdater» is no move, and Back from it still is.
+    intents.refresh();
+    await settle();
+    expect(nav()).toBeUndefined();
+    await land(EQUINOR);
+    intents.back();
+    expect(nav()).toBe('back');
+    await land(DNB);
+    // The company just left, reached by a pick or a sync, is no Back.
+    intents.drill(EQUINOR);
+    await land(EQUINOR);
+    intents.manual(DNB);
+    expect(nav()).toBeUndefined();
+    await land(DNB);
+    controller.follow(companyView(EQUINOR, 'www.equinor.com'));
+    expect(nav()).toBeUndefined();
+  });
+
+  it('«Prøv igjen» on a failed drill-in or Back keeps its direction', async () => {
+    const { controller, intents, painter, pending } = setup({ manualLoads: true });
+    const nav = () => vi.mocked(painter.loading).mock.lastCall![1].nav;
+    controller.follow(companyView(DNB, 'www.dnb.no'));
+    pending.at(-1)!.resolve(company(DNB));
+    await settle();
+    intents.drill(EQUINOR);
+    pending.at(-1)!.reject(new Error('network'));
+    await settle();
+    intents.retry();
+    expect(nav()).toBe('forward');
+    pending.at(-1)!.resolve(company(EQUINOR));
+    await settle();
+    intents.back();
+    expect(nav()).toBe('back');
+    pending.at(-1)!.reject(new Error('network'));
+    await settle();
+    intents.retry();
+    expect(nav()).toBe('back');
+  });
+
+  it('an entry with no recorded place gives no direction', async () => {
+    const { controller, painter } = setup();
+    await controller.init({ fresh: false });
+    controller.restore({ orgnr: DNB, method: 'manual' });
+    expect(vi.mocked(painter.loading).mock.lastCall![1].nav).toBeUndefined();
+    await settle();
+    controller.restore({ orgnr: EQUINOR, method: 'manual', depth: 'x' });
+    expect(vi.mocked(painter.loading).mock.lastCall![1].nav).toBeUndefined();
   });
 
   it('an entry without ?tab= restores the default tab', async () => {

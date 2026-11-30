@@ -652,6 +652,105 @@ describe('result: the dossier', () => {
     });
   });
 
+  it('a result comes in from the side its load lies on; any other load has no side', () => {
+    const { painter } = setup();
+    painter.loading('923609016', { kobling: true });
+    painter.result(resultPaint(equinor()));
+    expect(app().dataset.nav).toBeUndefined();
+    painter.loading('915330193', { kobling: false, nav: 'forward' });
+    expect(app().dataset.nav).toBeUndefined();
+    painter.result(resultPaint(konkurs(), { method: 'drill-in', host: undefined }));
+    expect(app().dataset.nav).toBe('forward');
+    // A heal of it is no second arrival.
+    painter.result(resultPaint(konkurs(), { method: 'drill-in', host: undefined, heal: true }));
+    expect(app().dataset.nav).toBeUndefined();
+    painter.loading('923609016', { kobling: true, nav: 'back' });
+    painter.result(resultPaint(equinor()));
+    expect(app().dataset.nav).toBe('back');
+    // «Oppdater».
+    painter.loading('923609016', { kobling: true });
+    painter.result(resultPaint(equinor()));
+    expect(app().dataset.nav).toBeUndefined();
+    // A load that failed leaves no side to the next one.
+    painter.loading('915330193', { kobling: false, nav: 'forward' });
+    painter.error(new Error('network'), { retry: true, focus: false });
+    painter.loading('923609016', { kobling: true });
+    painter.result(resultPaint(equinor()));
+    expect(app().dataset.nav).toBeUndefined();
+  });
+
+  it('a replaced dossier stops watching its tabs: company switch, refresh, heal, and a view without tabs', () => {
+    const live = new Set<object>();
+    class FakeResizeObserver {
+      observe(target: Element): void {
+        // The tablist's; a long text in Oversikt has its own.
+        if (target.getAttribute('role') === 'tablist') live.add(this);
+      }
+      unobserve(): void {}
+      disconnect(): void {
+        live.delete(this);
+      }
+    }
+    vi.stubGlobal('ResizeObserver', FakeResizeObserver);
+    const { painter } = setup();
+    painter.result(resultPaint(equinor()));
+    expect(live.size).toBe(1);
+    painter.loading('915330193', { kobling: false });
+    expect(live.size).toBe(0);
+    painter.result(resultPaint(konkurs()));
+    expect(live.size).toBe(1);
+    painter.result(resultPaint(konkurs(), { heal: true }));
+    expect(live.size).toBe(1);
+    // A provenance swap keeps the dossier, so the watch too.
+    painter.provenance({ method: 'manual', host: undefined });
+    expect(live.size).toBe(1);
+    painter.empty({ degraded: false, focus: false });
+    expect(live.size).toBe(0);
+  });
+
+  it('a rejected ?tab= write leaves the remembered tab and the tab on screen the same', () => {
+    const { painter, intents } = setup();
+    painter.result(resultPaint(equinor()));
+    vi.mocked(intents.selectTab).mockImplementation(() => {
+      throw new DOMException('throttled', 'SecurityError');
+    });
+    const swallow = (ev: Event): void => ev.preventDefault();
+    window.addEventListener('error', swallow);
+    try {
+      q<HTMLButtonElement>('#tab-okonomi')!.click();
+    } catch {
+      // The write's own error, as the engine reports it.
+    }
+    window.removeEventListener('error', swallow);
+    expect(intents.selectTab).toHaveBeenCalledWith('okonomi');
+    expect(shownPanel()).toBe('panel-okonomi');
+    expect(selectedTab()).toBe('tab-okonomi');
+    expect(q('.tab-panels')!.classList.contains('tab-panels--held')).toBe(true);
+    painter.result(resultPaint(konkurs()));
+    expect(selectedTab()).toBe('tab-okonomi');
+  });
+
+  it('a search opened mid-slide ends the slide: the restored panel does not play it again', () => {
+    const { painter, roots } = setup();
+    painter.result(resultPaint(equinor()));
+    q<HTMLButtonElement>('#tab-okonomi')!.click();
+    expect(q('#panel-okonomi')!.dataset.enter).toBe('next');
+    roots.search.value = 'kiwi';
+    roots.search.dispatchEvent(new Event('input', { bubbles: true }));
+    expect(app().dataset.state).toBe('search');
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    expect(shownPanel()).toBe('panel-okonomi');
+    expect(q('#panel-okonomi')!.dataset.enter).toBeUndefined();
+  });
+
+  it('a provenance swap does not replay the arrival', () => {
+    const { painter } = setup();
+    painter.result(resultPaint(equinor()));
+    expect(app().classList.contains('reveal')).toBe(true);
+    painter.provenance({ method: 'manual', host: undefined });
+    expect(app().classList.contains('reveal')).toBe(false);
+  });
+
   it('provenance swaps what is above the tabs and keeps the tab panels', () => {
     const { painter } = setup();
     painter.result(resultPaint(equinor()));
