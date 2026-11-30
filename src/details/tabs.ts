@@ -65,8 +65,11 @@ export function setupTabs(tablistEl: HTMLElement, opts: TabsOptions): Tablist {
   }
 
   function select(tab: HTMLButtonElement): void {
-    activate(tab.id);
+    // First the owner: it holds the panel region's height, and the
+    // switch below reads layout. A page measured short in between would
+    // lose its scroll position.
     opts.onSelect(tabKey(tab.id));
+    activate(tab.id);
     tab.focus();
   }
 
