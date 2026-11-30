@@ -652,6 +652,34 @@ describe('result: the dossier', () => {
     });
   });
 
+  it('a drilled-into company comes in from one side and the way back from the other', () => {
+    const { painter, intents } = setup();
+    painter.loading('923609016', { kobling: true });
+    painter.result(resultPaint(equinor()));
+    expect(app().dataset.nav).toBeUndefined();
+    q<HTMLButtonElement>('#panel-personer button.entity-row')!.click();
+    const target = vi.mocked(intents.drill).mock.lastCall![0];
+    painter.loading(target, { kobling: false });
+    painter.result(resultPaint(konkurs(), { method: 'drill-in', host: undefined }));
+    expect(app().dataset.nav).toBe('drill');
+    painter.loading('923609016', { kobling: true });
+    expect(app().dataset.nav).toBeUndefined();
+    painter.result(resultPaint(equinor()));
+    expect(app().dataset.nav).toBe('back');
+    // «Oppdater» is neither.
+    painter.loading('923609016', { kobling: true });
+    painter.result(resultPaint(equinor()));
+    expect(app().dataset.nav).toBeUndefined();
+  });
+
+  it('a provenance swap does not replay the arrival', () => {
+    const { painter } = setup();
+    painter.result(resultPaint(equinor()));
+    expect(app().classList.contains('reveal')).toBe(true);
+    painter.provenance({ method: 'manual', host: undefined });
+    expect(app().classList.contains('reveal')).toBe(false);
+  });
+
   it('provenance swaps what is above the tabs and keeps the tab panels', () => {
     const { painter } = setup();
     painter.result(resultPaint(equinor()));

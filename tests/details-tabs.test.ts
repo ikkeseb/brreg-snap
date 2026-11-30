@@ -35,10 +35,23 @@ function mount(initial?: string) {
   const shown = () => KEYS.filter((k) => !panel(k).hidden);
   const press = (key: string, on: string) =>
     tab(on).dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
-  return { tabs, onSelect, tab, selected, shown, press };
+  return { tabs, onSelect, tab, panel, selected, shown, press };
 }
 
 describe('setupTabs', () => {
+  it('a switched-to panel says which side it comes from, until it has arrived', () => {
+    const { tab, panel } = mount('personer');
+    // The first selection is not a move.
+    expect(panel('personer').dataset.enter).toBeUndefined();
+    tab('enheter').click();
+    expect(panel('enheter').dataset.enter).toBe('next');
+    tab('oversikt').click();
+    expect(panel('oversikt').dataset.enter).toBe('prev');
+    expect(panel('enheter').dataset.enter).toBeUndefined();
+    panel('oversikt').dispatchEvent(new Event('animationend'));
+    expect(panel('oversikt').dataset.enter).toBeUndefined();
+  });
+
   it('a click selects the tab, shows its panel, persists and focuses it', () => {
     const { tab, selected, shown, onSelect } = mount();
     tab('personer').click();

@@ -41,12 +41,15 @@ export function setupTabs(tablistEl: HTMLElement, opts: TabsOptions): Tablist {
     return id ? doc.getElementById(id) : null;
   };
 
+  // False until the initial tab is in place: that one does not move.
+  let ready = false;
+
   function activate(id: string): void {
     const from = tabs.findIndex((t) => t.getAttribute('aria-selected') === 'true');
     const to = tabs.findIndex((t) => t.id === id);
     // A switch, not the first selection: the panel comes in from the
     // side its tab lies on and the underline travels there.
-    const moved = from >= 0 && to >= 0 && from !== to;
+    const moved = ready && from >= 0 && to >= 0 && from !== to;
     if (moved) tablistEl.classList.add('tabs--slide');
     for (const tab of tabs) {
       const selected = tab.id === id;
@@ -73,6 +76,8 @@ export function setupTabs(tablistEl: HTMLElement, opts: TabsOptions): Tablist {
   }
 
   if (opts.initial) activateByKey(opts.initial);
+  ready = true;
+  placeInk();
 
   // The font swap, a resized sidebar and the counts hiding under 340 px
   // all move the tabs.
