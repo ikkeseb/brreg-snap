@@ -792,9 +792,10 @@ button.ent { padding: 0; border: 0; background: none; color: inherit; text-align
    FROM, so with animation off every element is simply in place. */
 .reveal > * { animation: arrive 320ms var(--ease) var(--lag, 0ms) both; }
 .reveal > :nth-child(3) { animation-delay: calc(var(--lag, 0ms) + 60ms); }
-.reveal > :nth-child(4) { animation-delay: calc(var(--lag, 0ms) + 120ms); }
-.reveal > :nth-child(n + 5) { animation-delay: calc(var(--lag, 0ms) + 180ms); }
-@keyframes arrive { from { opacity: 0; transform: translateY(6px); } }
+.reveal > :nth-child(n + 4) { animation-delay: calc(var(--lag, 0ms) + 120ms); }
+/* what follows the ledger waits until the ledger is under way */
+.reveal > .ledger ~ * { animation-delay: calc(var(--lag, 0ms) + 360ms); }
+@keyframes arrive { from { opacity: 0; transform: translateY(4px); } }
 
 /* ok: the divider is ruled left to right, the seal lands, the check is
    drawn. Quiet: nothing larger than the seal moves. */
