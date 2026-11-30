@@ -794,7 +794,7 @@ button.ent { padding: 0; border: 0; background: none; color: inherit; text-align
 .reveal > :nth-child(3) { animation-delay: calc(var(--lag, 0ms) + 60ms); }
 .reveal > :nth-child(n + 4) { animation-delay: calc(var(--lag, 0ms) + 120ms); }
 /* what follows the ledger waits until the ledger is under way */
-.reveal > .ledger ~ * { animation-delay: calc(var(--lag, 0ms) + 360ms); }
+.reveal > .ledger ~ * { animation-delay: calc(var(--lag, 0ms) + 300ms); }
 @keyframes arrive { from { opacity: 0; transform: translateY(4px); } }
 
 /* ok: the divider is ruled left to right, the seal lands, the check is
@@ -823,10 +823,12 @@ button.ent { padding: 0; border: 0; background: none; color: inherit; text-align
   100% { transform: none; }
 }
 
-/* the ledger is read off: each row arrives, then its ✓ is drawn (a
-   warning or a finding pops instead) */
+/* the ledger is read off: the labels stay where the skeleton had them,
+   each row's value arrives and then its ✓ is drawn (a warning or a
+   finding pops instead) */
 .reveal > .ledger { animation: none; }
-.reveal .ledger-row { --row: 0; animation: arrive 260ms var(--ease) calc(var(--lag, 0ms) + 150ms + var(--row) * 55ms) both; }
+.reveal .ledger-row { --row: 0; }
+.reveal .ledger-row dd { animation: arrive 260ms var(--ease) calc(var(--lag, 0ms) + 90ms + var(--row) * 55ms) both; }
 .reveal .ledger-row:nth-child(2) { --row: 1; }
 .reveal .ledger-row:nth-child(3) { --row: 2; }
 .reveal .ledger-row:nth-child(4) { --row: 3; }
@@ -834,10 +836,10 @@ button.ent { padding: 0; border: 0; background: none; color: inherit; text-align
 .reveal .ledger-row:nth-child(n + 6) { --row: 5; }
 .reveal :is(.ledger-row[data-tone="ok"] dt .glyph, .answer--ok .answer__seal .glyph) {
   stroke-dasharray: 15 24;               /* g-ok's path is 14.3 units long */
-  animation: draw 300ms var(--ease) calc(var(--lag, 0ms) + 260ms + var(--row, 0) * 55ms) both;
+  animation: draw 300ms var(--ease) calc(var(--lag, 0ms) + 200ms + var(--row, 0) * 55ms) both;
 }
 .reveal .ledger-row:is([data-tone="warn"], [data-tone="danger"]) dt .glyph {
-  animation: seal 340ms var(--ease-pop) calc(var(--lag, 0ms) + 260ms + var(--row) * 55ms) both;
+  animation: seal 340ms var(--ease-pop) calc(var(--lag, 0ms) + 200ms + var(--row) * 55ms) both;
 }
 @keyframes draw { from { stroke-dashoffset: 15; opacity: 0; } 20% { opacity: 1; } }
 

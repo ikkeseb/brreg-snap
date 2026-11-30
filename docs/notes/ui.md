@@ -456,7 +456,8 @@ in the motion blocks of `src/styles/brreg.css`.
   heal or a provenance swap) follows the loudness rule: on ok the
   divider is ruled, the seal lands and the checks are drawn; a warn
   band's tint is drawn across; the danger verdict is stamped once. The
-  ledger arrives row by row. Nothing flashes or loops.
+  ledger keeps its labels and fills in value by value. Nothing flashes
+  or loops.
 - **The panel moves sideways.** One tab underline travels
   (`details/tabs.ts` measures it, `--ink-x` / `--ink-w`); a panel enters
   from the side its tab lies on (`data-enter`), a drilled-into company
