@@ -786,49 +786,70 @@ button.ent { padding: 0; border: 0; background: none; color: inherit; text-align
 /* ---------- motion: content arrival ----------------------------------------
    Add .reveal to the content container when data replaces the skeleton
    (ui.md § motion). The identity lands first, the answer arrives in the
-   manner of its tone, then the ledger is read off row by row. Everything
-   is interactive from the first frame. --lag offsets a whole sequence
+   manner of its tone, then the ledger is read off row by row. A warning
+   and anything focusable is on the page from the first frame, so a block
+   only moves; opacity, a late start and a drawn line are for the plain
+   text and marks of what is in order. --lag offsets a whole sequence
    (the welcome page's two cards). Keyframes state where something comes
    FROM, so with animation off every element is simply in place. */
-.reveal > * { animation: arrive 320ms var(--ease) var(--lag, 0ms) both; }
+.reveal > * { animation: rise 320ms var(--ease) var(--lag, 0ms) both; }
 .reveal > :nth-child(3) { animation-delay: calc(var(--lag, 0ms) + 60ms); }
 .reveal > :nth-child(n + 4) { animation-delay: calc(var(--lag, 0ms) + 120ms); }
-/* what follows the ledger waits until the ledger is under way */
-.reveal > .ledger ~ * { animation-delay: calc(var(--lag, 0ms) + 300ms); }
+@keyframes rise { from { transform: translateY(4px); } }
 @keyframes arrive { from { opacity: 0; transform: translateY(4px); } }
+@keyframes fade { from { opacity: 0; } }
 
 /* ok: the divider is ruled left to right, the seal lands, the check is
    drawn. Quiet: nothing larger than the seal moves. */
 .reveal .answer--ok, .reveal .answer--warn { position: relative; isolation: isolate; }
 .reveal .answer--ok::before, .reveal .answer--warn::before {
-  content: ""; position: absolute; background: var(--paper);
+  content: ""; position: absolute;
   transform: scaleX(0); transform-origin: right;
   animation: uncover 440ms var(--ease) calc(var(--lag, 0ms) + 60ms) both;
 }
-.reveal .answer--ok::before { left: 0; right: 0; top: -1px; height: 1px; }
-/* warn: the tint is drawn across the band under the text */
-.reveal .answer--warn::before { z-index: -1; inset: 0; }
+.reveal .answer--ok::before { left: 0; right: 0; top: -1px; height: 1px; background: var(--paper); }
+/* warn: the band has its tint from the start; a second coat lies over
+   it, under the text, and is drawn off left to right */
+.reveal .answer--warn::before {
+  z-index: -1; inset: 0; animation-delay: 0ms;
+  background: color-mix(in oklab, var(--tone) 12%, transparent);
+}
 @keyframes uncover { from { transform: scaleX(1); } }
-.reveal .answer__seal { animation: seal 380ms var(--ease-pop) calc(var(--lag, 0ms) + 120ms) both; }
+.reveal :is(.answer--ok, .example[data-answer="ok"]) .answer__seal {
+  animation: seal 380ms var(--ease-pop) calc(var(--lag, 0ms) + 120ms) both;
+}
 @keyframes seal { from { opacity: 0; transform: scale(.3); } }
+/* a warning's seal and glyphs are pressed down onto the page */
+.reveal :is(.answer--warn, .example[data-answer="danger"]) .answer__seal,
+.reveal .ledger-row:is([data-tone="warn"], [data-tone="danger"]) dt .glyph {
+  animation: press 340ms var(--ease-pop) var(--lag, 0ms) both;
+}
+@keyframes press { from { transform: scale(1.35); } }
 
 /* danger: the verdict is stamped. It comes down from just above the page,
    presses a hair past its size and settles; once, no flashing. */
 .reveal > .answer--danger, .reveal .example__card .answer--danger {
-  animation: stamp 380ms linear calc(var(--lag, 0ms) + 140ms) both;
+  animation: stamp 380ms linear var(--lag, 0ms) both;
 }
 @keyframes stamp {
-  0% { opacity: 0; transform: scale(1.06); animation-timing-function: cubic-bezier(.5, 0, .9, .6); }
-  52% { opacity: 1; transform: scale(.985); animation-timing-function: var(--ease); }
+  0% { transform: scale(1.06); animation-timing-function: cubic-bezier(.5, 0, .9, .6); }
+  52% { transform: scale(.985); animation-timing-function: var(--ease); }
   100% { transform: none; }
 }
 
 /* the ledger is read off: the labels stay where the skeleton had them,
-   each row's value arrives and then its ✓ is drawn (a warning or a
-   finding pops instead) */
+   each row's value arrives and then its ✓ is drawn. A row with a warning
+   or a finding is there at once, and a row's way out (a link, «Feil
+   bedrift?») never fades. */
 .reveal > .ledger { animation: none; }
 .reveal .ledger-row { --row: 0; }
-.reveal .ledger-row dd { animation: arrive 260ms var(--ease) calc(var(--lag, 0ms) + 90ms + var(--row) * 55ms) both; }
+.reveal .ledger-row:not([data-tone="warn"], [data-tone="danger"], .ledger-row--danger-value) dd {
+  animation: arrive 260ms var(--ease) calc(var(--lag, 0ms) + 90ms + var(--row) * 55ms) both;
+}
+.reveal .ledger-row--act:not([data-tone="warn"], [data-tone="danger"], .ledger-row--danger-value) dd { animation-name: rise; }
+.reveal .ledger-row--act:not([data-tone="warn"], [data-tone="danger"], .ledger-row--danger-value) :is(.ledger-row__value, .ledger-row__note) {
+  animation: fade 260ms var(--ease) calc(var(--lag, 0ms) + 90ms + var(--row) * 55ms) both;
+}
 .reveal .ledger-row:nth-child(2) { --row: 1; }
 .reveal .ledger-row:nth-child(3) { --row: 2; }
 .reveal .ledger-row:nth-child(4) { --row: 3; }
@@ -838,9 +859,6 @@ button.ent { padding: 0; border: 0; background: none; color: inherit; text-align
   stroke-dasharray: 15 24;               /* g-ok's path is 14.3 units long */
   animation: draw 300ms var(--ease) calc(var(--lag, 0ms) + 200ms + var(--row, 0) * 55ms) both;
 }
-.reveal .ledger-row:is([data-tone="warn"], [data-tone="danger"]) dt .glyph {
-  animation: seal 340ms var(--ease-pop) calc(var(--lag, 0ms) + 200ms + var(--row) * 55ms) both;
-}
 @keyframes draw { from { stroke-dashoffset: 15; opacity: 0; } 20% { opacity: 1; } }
 
 
@@ -848,32 +866,35 @@ button.ent { padding: 0; border: 0; background: none; color: inherit; text-align
    A tab or a drilled-into company comes from the side it lies on, so
    Back reads as back. details/tabs.ts and painter.ts set the attributes. */
 .app--panel main { overflow-x: clip; }
-[role="tabpanel"][data-enter="next"], .reveal[data-nav="drill"] > :not(.ledger, .answer--danger) {
+[role="tabpanel"][data-enter="next"], .reveal[data-nav="forward"] > :not(.ledger, .answer--danger) {
   animation: from-right var(--t-move) var(--ease) both;
 }
 [role="tabpanel"][data-enter="prev"], .reveal[data-nav="back"] > :not(.ledger, .answer--danger) {
   animation: from-left var(--t-move) var(--ease) both;
 }
-@keyframes from-right { from { opacity: 0; transform: translateX(20px); } }
-@keyframes from-left { from { opacity: 0; transform: translateX(-20px); } }
-/* the compact head slides down as the identity leaves */
+@keyframes from-right { from { transform: translateX(20px); } }
+@keyframes from-left { from { transform: translateX(-20px); } }
+/* the compact head settles as the identity leaves; it carries the seal */
 .stick:not([hidden]) { animation: drop 200ms var(--ease) both; }
-@keyframes drop { from { opacity: 0; transform: translateY(-100%); } }
+@keyframes drop { from { transform: translateY(-6px); } }
 /* the equity share fills when Økonomi comes on screen */
 .equity__fill { transform-origin: left; animation: fill 640ms var(--ease) 140ms both; }
 @keyframes fill { from { transform: scaleX(0); } }
 
 
 /* ---------- motion: under the hand -----------------------------------------
-   A press goes down a pixel; a row's chevron leans the way it leads. */
-.app :is(.btn, .icon-btn, .tab):active { transform: translateY(1px); }
+   A press goes down a pixel; a row's chevron leans the way it leads.
+   Under reduced motion neither moves; the colours still answer. */
 .app :is(.konsern, .entity-row, .recent, .back, .text-btn, .orgnr):active { opacity: .65; }
 .pick .kbd { transition: background-color var(--t-fast), color var(--t-fast), transform var(--t-fast) var(--ease); }
-.pick:active .kbd { transform: translateY(1px) scale(.9); }
-.konsern__chev, .entity-row > .icon, .back > .icon { transition: transform 180ms var(--ease); }
-.konsern:is(:hover, :focus-visible) .konsern__chev,
-.entity-row:is(:hover, :focus-visible) > .icon { transform: translateX(3px); }
-.back:is(:hover, :focus-visible) > .icon { transform: translateX(-3px); }
+@media (prefers-reduced-motion: no-preference) {
+  .app :is(.btn, .icon-btn, .tab):active { transform: translateY(1px); }
+  .pick:active .kbd { transform: translateY(1px) scale(.9); }
+  .konsern__chev, .entity-row > .icon, .back > .icon { transition: transform 180ms var(--ease); }
+  .konsern:is(:hover, :focus-visible) .konsern__chev,
+  .entity-row:is(:hover, :focus-visible) > .icon { transform: translateX(3px); }
+  .back:is(:hover, :focus-visible) > .icon { transform: translateX(-3px); }
+}
 /* a copy is confirmed by the check being drawn */
 .is-copied .icon--done { stroke-dasharray: 15 24; animation: draw 280ms var(--ease) 40ms both; }
 

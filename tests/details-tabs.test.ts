@@ -27,15 +27,18 @@ function mount(initial?: string) {
     root.appendChild(panel);
   }
   document.body.replaceChildren(root);
-  const onSelect = vi.fn();
-  const tabs = setupTabs(nav, { onSelect, initial });
+  const seen: string[] = [];
+  const current = () => nav.querySelector('[aria-selected="true"]')?.id.replace('tab-', '');
+  const onSelect = vi.fn((_key: string) => void seen.push(`select:${current()}`));
+  const beforeSelect = vi.fn(() => void seen.push(`hold:${current()}`));
+  const tabs = setupTabs(nav, { beforeSelect, onSelect, initial });
   const tab = (key: string) => document.getElementById(`tab-${key}`) as HTMLButtonElement;
   const panel = (key: string) => document.getElementById(`panel-${key}`) as HTMLElement;
   const selected = () => KEYS.filter((k) => tab(k).getAttribute('aria-selected') === 'true');
   const shown = () => KEYS.filter((k) => !panel(k).hidden);
   const press = (key: string, on: string) =>
     tab(on).dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
-  return { tabs, onSelect, tab, panel, selected, shown, press };
+  return { tabs, onSelect, seen, tab, panel, selected, shown, press };
 }
 
 describe('setupTabs', () => {
@@ -50,6 +53,17 @@ describe('setupTabs', () => {
     expect(panel('enheter').dataset.enter).toBeUndefined();
     panel('oversikt').dispatchEvent(new Event('animationend'));
     expect(panel('oversikt').dataset.enter).toBeUndefined();
+    // A cancelled arrival (the panel detached or hidden mid-slide) is over too.
+    tab('personer').click();
+    expect(panel('personer').dataset.enter).toBe('next');
+    panel('personer').dispatchEvent(new Event('animationcancel'));
+    expect(panel('personer').dataset.enter).toBeUndefined();
+  });
+
+  it('holds before the switch and persists after it', () => {
+    const { tab, seen } = mount();
+    tab('personer').click();
+    expect(seen).toEqual(['hold:oversikt', 'select:personer']);
   });
 
   it('a click selects the tab, shows its panel, persists and focuses it', () => {

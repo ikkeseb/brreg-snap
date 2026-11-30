@@ -26,6 +26,10 @@ import type { ResolutionMethod } from '../lib/resolution-method.js';
 //             search, a background tab event).
 export type ResultFocus = 'heading' | 'refresh' | 'tab' | 'none';
 
+// Where a load lies from the company on screen, along the panel's own
+// history: a drill-in or a browser Forward, or the way back.
+export type PanelNav = 'forward' | 'back';
+
 export interface ResultPaint {
   company: CompanyData;
   // How the orgnr was reached; drives «Feil bedrift?» (isHostDerived).
@@ -92,8 +96,10 @@ export interface ErrorPaint {
 export interface PanelPainter {
   // The skeleton, with `orgnr` in the live status («Henter …»). Its
   // ledger has the Kobling row only when the result will
-  // (koblingInPlay), so nothing jumps when the data lands.
-  loading(orgnr: string, opts: { kobling: boolean }): void;
+  // (koblingInPlay), so nothing jumps when the data lands. `nav` is
+  // the side the result comes in from; a load that is no move along the
+  // history (a sync, a pick, «Oppdater») has none.
+  loading(orgnr: string, opts: { kobling: boolean; nav?: PanelNav }): void;
   result(paint: ResultPaint): void;
   provenance(paint: ProvenancePaint): void;
   // The candidates for `host`. The painter's picker persists the

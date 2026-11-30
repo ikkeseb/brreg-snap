@@ -7,7 +7,13 @@
 const tabKey = (id: string): string => id.replace(/^tab-/, '');
 
 export interface TabsOptions {
-  // The user selected a tab (click or keyboard): persist its key.
+  // About to switch to a tab the user selected: the owner holds the
+  // panel region's height here. The switch reads layout, and a page
+  // measured short in between would lose its scroll position.
+  beforeSelect(): void;
+  // The user selected a tab (click or keyboard) and it is on screen:
+  // persist its key. Last, so a write that throws (a throttled
+  // history.replaceState) costs the ?tab= and nothing else.
   onSelect(key: string): void;
   // Restore the deep-linked / previously-selected tab instead of
   // always booting the first. No-op when absent or unknown, leaving
@@ -19,6 +25,11 @@ export interface Tablist {
   // Restoring a tab (on load or via popstate) must not rewrite the
   // history entry's ?tab=, only reflect it in the UI.
   activateByKey(key: string): void;
+  // Whatever is sliding in has arrived: the panels are leaving the
+  // document (the search view) and must not play it again on return.
+  settle(): void;
+  // The dossier is being replaced: stop watching its tabs.
+  dispose(): void;
 }
 
 export function setupTabs(tablistEl: HTMLElement, opts: TabsOptions): Tablist {
@@ -65,12 +76,10 @@ export function setupTabs(tablistEl: HTMLElement, opts: TabsOptions): Tablist {
   }
 
   function select(tab: HTMLButtonElement): void {
-    // First the owner: it holds the panel region's height, and the
-    // switch below reads layout. A page measured short in between would
-    // lose its scroll position.
-    opts.onSelect(tabKey(tab.id));
+    opts.beforeSelect();
     activate(tab.id);
     tab.focus();
+    opts.onSelect(tabKey(tab.id));
   }
 
   function activateByKey(key: string): void {
@@ -90,12 +99,13 @@ export function setupTabs(tablistEl: HTMLElement, opts: TabsOptions): Tablist {
 
   for (const tab of tabs) {
     observer?.observe(tab);
-    // Done once it has arrived: coming back from the search view must
-    // not play it again.
+    // Done once it has arrived or was cut short.
     const panel = panelOf(tab);
-    panel?.addEventListener('animationend', (ev) => {
-      if (ev.target === panel) delete panel.dataset.enter;
-    });
+    for (const over of ['animationend', 'animationcancel'] as const) {
+      panel?.addEventListener(over, (ev) => {
+        if (ev.target === panel) delete panel.dataset.enter;
+      });
+    }
     tab.addEventListener('click', () => select(tab));
     tab.addEventListener('keydown', (ev) => {
       const idx = tabs.indexOf(tab);
@@ -122,5 +132,14 @@ export function setupTabs(tablistEl: HTMLElement, opts: TabsOptions): Tablist {
     });
   }
 
-  return { activateByKey };
+  return {
+    activateByKey,
+    settle(): void {
+      for (const tab of tabs) {
+        const panel = panelOf(tab);
+        if (panel) delete panel.dataset.enter;
+      }
+    },
+    dispose: () => observer?.disconnect(),
+  };
 }

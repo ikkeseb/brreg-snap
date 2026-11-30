@@ -52,6 +52,8 @@ export default defineConfig({
     // The width Chrome opens its side panel at.
     ...harness('panel-360', '@panel', 360, 800),
     ...harness('panel-400', '@panel', 400, 800),
+    // The first frame of every arrival, animations frozen.
+    { name: 'motion', testMatch: 'motion.spec.ts' },
     // Real unpacked load of dist-chrome (own persistent context): the
     // pages, then a toolbar click through the popup to the side panel.
     // Each test launches and closes its own Chromium inside the test

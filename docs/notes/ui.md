@@ -447,27 +447,37 @@ Tone never changes: hairlines and ink, a negative cell is
 ## Motion
 
 Motion says what happened; it never delays it: everything is clickable
-from the first frame, a sequence is over in about 800 ms, and
-`prefers-reduced-motion` turns all of it off. Keyframes state where an
+from the first frame, a sequence is over within a second, and
+`prefers-reduced-motion` turns all of it off, the press and hover shifts
+included. A verdict, a warning (band, seal, glyph, row) and anything
+focusable are on the page in full from the first painted frame: they may
+move, be pressed or tinted, but never start transparent, masked, shrunk
+or late, so a block or a panel only ever moves, and fades are for plain
+text and marks that are in order. `tests/e2e/motion.spec.ts` freezes the
+first frame and holds all of this. Keyframes state where an
 element comes from, so the still page is the finished page. All of it is
 in the motion blocks of `src/styles/brreg.css`.
 
 - **Arrival** (`.reveal`, when data replaces the skeleton, never on a
   heal or a provenance swap) follows the loudness rule: on ok the
   divider is ruled, the seal lands and the checks are drawn; a warn
-  band's tint is drawn across; the danger verdict is stamped once. The
-  ledger keeps its labels and fills in value by value. Nothing flashes
-  or loops.
+  band has its tint and a second coat is drawn off it, its seal pressed
+  down; the danger verdict is stamped once. The ledger keeps its labels
+  and the values in order fill in one by one, around any row with a
+  finding. Nothing flashes or loops.
 - **The panel moves sideways.** One tab underline travels
   (`details/tabs.ts` measures it, `--ink-x` / `--ink-w`); a panel enters
-  from the side its tab lies on (`data-enter`), a drilled-into company
-  from the right and the way back from the left
-  (`main#app[data-nav]`, painter.ts; a browser Forward gets the plain
-  arrival). The compact head slides down, the equity bar fills.
+  from the side its tab lies on (`data-enter`), a drilled-into company or
+  a browser Forward from the right and the way back from the left
+  (`main#app[data-nav]`). The direction is the history's own: each entry
+  carries its depth and `PanelHistory.moved` compares (details/history.ts);
+  a load that is no such move, or an entry with no depth, gets the plain
+  arrival. The compact head settles, the equity bar fills.
 - **Under the hand:** a press moves a button down a pixel, a row's
   chevron leans the way it leads, a copy's check is drawn.
 
-The welcome page plays its two cards one after the other (`--lag`).
+The welcome page plays its two cards one after the other (`--lag`),
+over within the same second.
 
 <!-- SECTION: badge -->
 ## The toolbar badge

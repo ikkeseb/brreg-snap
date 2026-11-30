@@ -11,6 +11,7 @@ import {
   RESOLUTION_METHODS,
   type ResolutionMethod,
 } from '../lib/resolution-method.js';
+import type { PanelNav } from './view.js';
 
 // Shape stored in history.state for an orgnr entry, so popstate can
 // restore the company, its override-button method, the footer host and
@@ -20,6 +21,14 @@ export interface HistoryEntry {
   method: ResolutionMethod;
   host?: string;
   tabId?: number;
+}
+
+// How many drill-ins deep an entry sits: which way a popstate moved
+// (PanelHistory.moved). Stamped into every history.state written here,
+// the cleared ones too.
+function depthOf(state: unknown): number | undefined {
+  const depth = (state as { depth?: unknown } | null)?.depth;
+  return Number.isInteger(depth) ? (depth as number) : undefined;
 }
 
 export function isHistoryEntry(value: unknown): value is HistoryEntry {
@@ -78,6 +87,9 @@ export interface PanelHistory {
   // A valid ?orgnr= (the initial entry may predate state stamping).
   orgnrFromUrl(): string | undefined;
   noMatchFromUrl(): string | undefined;
+  // Which way a popstate to `state` moved. Undefined when that is not
+  // known: an entry never stamped.
+  moved(state: unknown): PanelNav | undefined;
   // Browser Back; the popstate listener does the actual restore.
   back(): void;
 }
@@ -89,9 +101,13 @@ export function createPanelHistory(win: HistoryWindow): PanelHistory {
   // names no tab.
   function entryOf(state: unknown): HistoryEntry | undefined {
     if (!isHistoryEntry(state)) return undefined;
-    const { tabId, ...entry } = state;
+    const { orgnr, method, host, tabId } = state;
+    const entry: HistoryEntry = { orgnr, method, host };
     return isTabId(tabId) ? { ...entry, tabId } : entry;
   }
+
+  // Of the entry on screen. A reloaded panel keeps its history.state.
+  let depth = depthOf(win.history.state) ?? 0;
 
   return {
     current: () => entryOf(win.history.state),
@@ -101,7 +117,8 @@ export function createPanelHistory(win: HistoryWindow): PanelHistory {
       const url = new URL(win.location.href);
       url.searchParams.set('orgnr', orgnr);
       url.searchParams.delete('nomatch');
-      const state: HistoryEntry = { orgnr, method, host, tabId: opts.tabId };
+      if (opts.push) depth += 1;
+      const state: HistoryEntry & { depth: number } = { orgnr, method, host, tabId: opts.tabId, depth };
       if (opts.push) {
         win.history.pushState(state, '', url.toString());
       } else {
@@ -112,7 +129,7 @@ export function createPanelHistory(win: HistoryWindow): PanelHistory {
     clearOrgnr(): void {
       const url = new URL(win.location.href);
       url.searchParams.delete('orgnr');
-      win.history.replaceState(null, '', url.toString());
+      win.history.replaceState({ depth }, '', url.toString());
     },
 
     dropStamp(): void {
@@ -136,6 +153,14 @@ export function createPanelHistory(win: HistoryWindow): PanelHistory {
     },
 
     noMatchFromUrl: () => params().get('nomatch') ?? undefined,
+
+    moved(state): PanelNav | undefined {
+      const to = depthOf(state);
+      if (to === undefined || to === depth) return undefined;
+      const nav = to > depth ? 'forward' : 'back';
+      depth = to;
+      return nav;
+    },
 
     back: () => win.history.back(),
   };
