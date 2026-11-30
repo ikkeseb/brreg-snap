@@ -52,6 +52,10 @@ export function setupTabs(tablistEl: HTMLElement, opts: TabsOptions): Tablist {
     return id ? doc.getElementById(id) : null;
   };
 
+  // Under reduced motion nothing plays, so nothing would ever take
+  // `data-enter` off again, and turning motion back on would play it.
+  const still = (): boolean => !!doc.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
   // False until the initial tab is in place: that one does not move.
   let ready = false;
 
@@ -69,7 +73,7 @@ export function setupTabs(tablistEl: HTMLElement, opts: TabsOptions): Tablist {
       const panel = panelOf(tab);
       if (!panel) continue;
       panel.hidden = !selected;
-      if (selected && moved) panel.dataset.enter = to > from ? 'next' : 'prev';
+      if (selected && moved && !still()) panel.dataset.enter = to > from ? 'next' : 'prev';
       else if (!selected) delete panel.dataset.enter;
     }
     placeInk();

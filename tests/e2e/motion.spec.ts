@@ -127,6 +127,133 @@ const last = (page: Page): Promise<number> =>
     ),
   );
 
+// Moves every paused animation to the same moment.
+const seek = (page: Page, ms: number): Promise<void> =>
+  page.evaluate((t) => {
+    window.__frozen = false;
+    for (const a of document.getAnimations()) {
+      a.pause();
+      a.currentTime = t;
+    }
+  }, ms);
+
+const FRAMES = [0, 20, 40, 80, 120, 180, 240, 300, 400];
+
+// Every tab, seal and control that has room at rest (its focus outline
+// included: 2 px at an offset of 2) keeps it inside the scroll container
+// on every frame of the move.
+async function expectUnclipped(page: Page, move: string): Promise<void> {
+  const measure = (): Promise<Array<{ what: string; room: number }>> =>
+    page.evaluate(() => {
+      const box = document.querySelector('main#app')!.getBoundingClientRect();
+      return [...document.querySelectorAll<HTMLElement>('[role="tab"], .answer__seal, a[href], button, input, h1[tabindex]')]
+        .filter((e) => e.closest('main#app') && e.getClientRects().length > 0)
+        .map((e) => {
+          const r = e.getBoundingClientRect();
+          const ring = e.matches('.answer__seal') ? 0 : 4;
+          return {
+            what: `${e.tagName.toLowerCase()}.${e.getAttribute('class') ?? ''} ${(e.textContent ?? '').trim().slice(0, 30)}`,
+            room: Math.min(r.left - ring - box.left, box.right - r.right - ring),
+          };
+        });
+    });
+  const frames: Array<Array<{ what: string; room: number }>> = [];
+  for (const t of FRAMES) {
+    await seek(page, t);
+    frames.push(await measure());
+  }
+  await page.evaluate(() => document.getAnimations().forEach((a) => a.finish()));
+  const rest = await measure();
+  expect(rest.length, 'something to clip').toBeGreaterThan(0);
+  for (const [i, frame] of frames.entries()) {
+    expect(frame.length).toBe(rest.length);
+    const clipped = frame.filter((s, n) => rest[n]!.room >= 0 && s.room < -0.5);
+    expect.soft(clipped, `${move} at ${FRAMES[i]} ms`).toEqual([]);
+  }
+  await page.evaluate(() => {
+    window.__frozen = true;
+  });
+}
+
+test('320 px: no tab, seal or focus outline is clipped by a move sideways', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await freeze(page);
+  await page.goto(path('equinor-usd'));
+  await expect(page.locator('main#app.reveal')).toHaveAttribute('data-state', 'result');
+  await expectUnclipped(page, 'arrival');
+  for (const [tab, from] of [['enheter', 'next'], ['personer', 'prev']] as const) {
+    await page.evaluate((id) => document.getElementById(`tab-${id}`)!.click(), tab);
+    await expect(page.locator(`#panel-${tab}`)).toHaveAttribute('data-enter', from);
+    await expectUnclipped(page, `tab ${tab}`);
+  }
+  await page.evaluate(() => document.querySelector<HTMLElement>('#panel-personer button.entity-row')!.click());
+  await expect(page.locator('main#app.reveal[data-nav="forward"]')).toHaveAttribute('data-state', 'result');
+  await expectUnclipped(page, 'drill-in');
+  await page.evaluate(() => document.getElementById('back')!.click());
+  await expect(page.locator('main#app.reveal[data-nav="back"]')).toHaveAttribute('data-state', 'result');
+  await expectUnclipped(page, 'back');
+  await page.evaluate(() => history.forward());
+  await expect(page.locator('main#app.reveal[data-nav="forward"]')).toHaveAttribute('data-state', 'result');
+  await expectUnclipped(page, 'forward');
+});
+
+// The lowest contrast of each small note in a warning band, over the
+// band's tint and whatever coat lies on it on any frame of the arrival.
+async function noteContrast(page: Page): Promise<Array<{ what: string; ratio: number }>> {
+  const worst = new Map<string, number>();
+  for (const t of FRAMES) {
+    await seek(page, t);
+    const seen = await page.locator('.answer--warn').first().evaluate((band) => {
+      const c = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
+      const paint = (layers: Array<[string, number]>): number => {
+        c.clearRect(0, 0, 1, 1);
+        for (const [fill, alpha] of layers) {
+          c.globalAlpha = alpha;
+          c.fillStyle = fill;
+          c.fillRect(0, 0, 1, 1);
+        }
+        const [r, g, b] = [...c.getImageData(0, 0, 1, 1).data.slice(0, 3)].map((v) => {
+          const s = v / 255;
+          return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+        });
+        return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+      };
+      const before = getComputedStyle(band, '::before');
+      const under: Array<[string, number]> = [
+        [getComputedStyle(document.body).backgroundColor, 1],
+        [getComputedStyle(band).backgroundColor, 1],
+      ];
+      if (before.content !== 'none') under.push([before.backgroundColor, parseFloat(before.opacity)]);
+      const back = paint(under);
+      return [...band.querySelectorAll<HTMLElement>('.answer__note, .answer__note .text-btn')].map((e) => {
+        const ink = paint([[getComputedStyle(e).color, 1]]);
+        return {
+          what: (e.textContent ?? '').trim().slice(0, 40),
+          ratio: (Math.max(ink, back) + 0.05) / (Math.min(ink, back) + 0.05),
+        };
+      });
+    });
+    for (const s of seen) worst.set(s.what, Math.min(s.ratio, worst.get(s.what) ?? Infinity));
+  }
+  return [...worst].map(([what, ratio]) => ({ what, ratio }));
+}
+
+for (const theme of ['light', 'dark'] as const) {
+  // Only the popup writes notes in its band.
+  test(`a warning band's small notes stay readable on every frame: ${theme}`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: theme });
+    await page.setViewportSize({ width: 380, height: 600 });
+    await freeze(page);
+    // A part that cannot be fetched, and the grant withheld.
+    await page.route('**/brreg/**/roller', (route) => route.fulfill({ status: 500 }));
+    await page.goto('/popup/popup.html?taburl=https://example.no/?orgnr=935864879&hostaccess=withheld');
+    await expect(page.locator('main#app.reveal')).toHaveAttribute('data-state', 'result');
+    const notes = await noteContrast(page);
+    expect(notes.length, 'both notes in the band').toBeGreaterThanOrEqual(2);
+    for (const n of notes) expect.soft(n.ratio, n.what).toBeGreaterThanOrEqual(4.5);
+  });
+}
+
 const ARRIVALS: Array<{ name: string; width: number; warnings: boolean; warnBand?: boolean }> = [
   { name: 'popup-spoof', width: 380, warnings: true },
   { name: 'popup-konkurs', width: 380, warnings: true },
@@ -192,6 +319,14 @@ test('welcome: everything is there from the first frame, and over within a secon
   expect(seen.length).toBeGreaterThan(0);
   for (const s of seen) expect.soft(s, s.what).toMatchObject({ opacity: 1, masked: false });
   for (const s of await look(page, CONTROLS)) expect.soft(s, s.what).toMatchObject({ opacity: 1, masked: false });
+  // While the second card waits its turn it sits as it will rest: no
+  // frame or seal held enlarged until the stamp starts.
+  const waiting = await page
+    .locator('.example[data-answer="danger"]')
+    .locator('.answer--danger, .answer__seal, .ledger-row[data-tone="danger"] dt .glyph')
+    .evaluateAll((els) => els.map((e) => getComputedStyle(e).transform));
+  expect(waiting.length).toBeGreaterThan(0);
+  for (const t of waiting) expect.soft(['none', 'matrix(1, 0, 0, 1, 0, 0)']).toContain(t);
 });
 
 test('a search opened mid-slide does not replay the slide when it closes', async ({ page }) => {
@@ -215,6 +350,16 @@ test('a search opened mid-slide does not replay the slide when it closes', async
     return { hidden: panel.hidden, enter: panel.dataset.enter, playing: panel.getAnimations().length };
   });
   expect(replayed).toEqual({ hidden: false, enter: undefined, playing: 0 });
+});
+
+test('reduced motion: a tab switch leaves nothing to play when motion returns', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 400, height: 800 });
+  await page.goto(path('equinor-usd'));
+  await expect(page.locator('main#app')).toHaveAttribute('data-state', 'result');
+  await page.locator('#tab-personer').click();
+  await expect(page.locator('#panel-personer')).toBeVisible();
+  await expect(page.locator('[role="tabpanel"][data-enter]')).toHaveCount(0);
 });
 
 test('reduced motion: a press moves nothing', async ({ page }) => {

@@ -809,12 +809,15 @@ button.ent { padding: 0; border: 0; background: none; color: inherit; text-align
 }
 .reveal .answer--ok::before { left: 0; right: 0; top: -1px; height: 1px; background: var(--paper); }
 /* warn: the band has its tint from the start; a second coat lies over
-   it, under the text, and is drawn off left to right */
+   it, under the text, and soaks away. Thin enough that the small notes
+   keep 4.5:1 under it. */
 .reveal .answer--warn::before {
-  z-index: -1; inset: 0; animation-delay: 0ms;
-  background: color-mix(in oklab, var(--tone) 12%, transparent);
+  z-index: -1; inset: 0; transform: none; opacity: 0;
+  background: color-mix(in oklab, var(--tone) 5%, transparent);
+  animation: soak 440ms var(--ease) var(--lag, 0ms) both;
 }
 @keyframes uncover { from { transform: scaleX(1); } }
+@keyframes soak { from { opacity: 1; } }
 .reveal :is(.answer--ok, .example[data-answer="ok"]) .answer__seal {
   animation: seal 380ms var(--ease-pop) calc(var(--lag, 0ms) + 120ms) both;
 }
@@ -864,7 +867,9 @@ button.ent { padding: 0; border: 0; background: none; color: inherit; text-align
 
 /* ---------- motion: moving around the panel ------------------------------
    A tab or a drilled-into company comes from the side it lies on, so
-   Back reads as back. details/tabs.ts and painter.ts set the attributes. */
+   Back reads as back. details/tabs.ts and painter.ts set the attributes.
+   The travel plus a focus ring (4 px) fits the 16 px gutter, so nothing
+   is cut off at either edge. */
 .app--panel main { overflow-x: clip; }
 [role="tabpanel"][data-enter="next"], .reveal[data-nav="forward"] > :not(.ledger, .answer--danger) {
   animation: from-right var(--t-move) var(--ease) both;
@@ -872,8 +877,8 @@ button.ent { padding: 0; border: 0; background: none; color: inherit; text-align
 [role="tabpanel"][data-enter="prev"], .reveal[data-nav="back"] > :not(.ledger, .answer--danger) {
   animation: from-left var(--t-move) var(--ease) both;
 }
-@keyframes from-right { from { transform: translateX(20px); } }
-@keyframes from-left { from { transform: translateX(-20px); } }
+@keyframes from-right { from { transform: translateX(12px); } }
+@keyframes from-left { from { transform: translateX(-12px); } }
 /* the compact head settles as the identity leaves; it carries the seal */
 .stick:not([hidden]) { animation: drop 200ms var(--ease) both; }
 @keyframes drop { from { transform: translateY(-6px); } }

@@ -60,6 +60,19 @@ describe('setupTabs', () => {
     expect(panel('personer').dataset.enter).toBeUndefined();
   });
 
+  it('a switch under reduced motion leaves no side to play later', () => {
+    const matchMedia = vi
+      .spyOn(window, 'matchMedia')
+      .mockImplementation((query) => ({ matches: query === '(prefers-reduced-motion: reduce)' }) as MediaQueryList);
+    const { tab, panel } = mount();
+    tab('personer').click();
+    // Nothing plays, so no animation would ever come to take it off.
+    expect(panel('personer').dataset.enter).toBeUndefined();
+    matchMedia.mockRestore();
+    tab('enheter').click();
+    expect(panel('enheter').dataset.enter).toBe('next');
+  });
+
   it('holds before the switch and persists after it', () => {
     const { tab, seen } = mount();
     tab('personer').click();
