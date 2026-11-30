@@ -25,17 +25,40 @@ export function setupTabs(tablistEl: HTMLElement, opts: TabsOptions): Tablist {
   const tabs = Array.from(tablistEl.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
   const doc = tablistEl.ownerDocument;
 
+  // The travelling underline: where the selected tab sits, handed to
+  // the stylesheet through the CSSOM. A tablist with no layout (detached
+  // behind the search view, or no layout engine) keeps what it had.
+  function placeInk(): void {
+    const tab = tabs.find((t) => t.getAttribute('aria-selected') === 'true');
+    if (!tab || tab.offsetWidth === 0) return;
+    tablistEl.style.setProperty('--ink-x', `${tab.offsetLeft}px`);
+    tablistEl.style.setProperty('--ink-w', `${tab.offsetWidth}px`);
+    tablistEl.classList.add('tabs--ink');
+  }
+
+  const panelOf = (tab: HTMLElement): HTMLElement | null => {
+    const id = tab.getAttribute('aria-controls');
+    return id ? doc.getElementById(id) : null;
+  };
+
   function activate(id: string): void {
+    const from = tabs.findIndex((t) => t.getAttribute('aria-selected') === 'true');
+    const to = tabs.findIndex((t) => t.id === id);
+    // A switch, not the first selection: the panel comes in from the
+    // side its tab lies on and the underline travels there.
+    const moved = from >= 0 && to >= 0 && from !== to;
+    if (moved) tablistEl.classList.add('tabs--slide');
     for (const tab of tabs) {
       const selected = tab.id === id;
       tab.setAttribute('aria-selected', String(selected));
       tab.tabIndex = selected ? 0 : -1;
-      const panelId = tab.getAttribute('aria-controls');
-      if (panelId) {
-        const panel = doc.getElementById(panelId);
-        if (panel) panel.hidden = !selected;
-      }
+      const panel = panelOf(tab);
+      if (!panel) continue;
+      panel.hidden = !selected;
+      if (selected && moved) panel.dataset.enter = to > from ? 'next' : 'prev';
+      else if (!selected) delete panel.dataset.enter;
     }
+    placeInk();
   }
 
   function select(tab: HTMLButtonElement): void {
@@ -51,7 +74,20 @@ export function setupTabs(tablistEl: HTMLElement, opts: TabsOptions): Tablist {
 
   if (opts.initial) activateByKey(opts.initial);
 
+  // The font swap, a resized sidebar and the counts hiding under 340 px
+  // all move the tabs.
+  const Observer = doc.defaultView?.ResizeObserver;
+  const observer = Observer ? new Observer(placeInk) : undefined;
+  observer?.observe(tablistEl);
+
   for (const tab of tabs) {
+    observer?.observe(tab);
+    // Done once it has arrived: coming back from the search view must
+    // not play it again.
+    const panel = panelOf(tab);
+    panel?.addEventListener('animationend', (ev) => {
+      if (ev.target === panel) delete panel.dataset.enter;
+    });
     tab.addEventListener('click', () => select(tab));
     tab.addEventListener('keydown', (ev) => {
       const idx = tabs.indexOf(tab);

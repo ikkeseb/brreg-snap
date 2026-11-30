@@ -152,6 +152,11 @@ export function createPanelPainter(
   // the orgnr that drill-in is for: a load of anything else ends it.
   let drillFrom: string | undefined;
   let drillTo: string | undefined;
+  // Which side the next result comes in from: the companies drilled out
+  // of (a load of the last one is a way back), and the verdict on the
+  // load in flight.
+  const trail: string[] = [];
+  let heading: 'drill' | 'back' | undefined;
   let aside: SearchAside | undefined;
   // A heal that came while the search view was open (ResultPaint.heal).
   let deferredHeal: ResultPaint | undefined;
@@ -176,6 +181,22 @@ export function createPanelPainter(
     body.dataset.answer = answer;
     setBusy(next === 'loading');
     main.classList.remove('reveal');
+    delete main.dataset.nav;
+  }
+
+  function headingFor(orgnr: string): 'drill' | 'back' | undefined {
+    const from = shown?.company.enhet.organisasjonsnummer;
+    if (orgnr === drillTo && drillFrom !== undefined && from !== undefined) {
+      trail.push(from);
+      return 'drill';
+    }
+    if (trail.at(-1) === orgnr) {
+      trail.pop();
+      return 'back';
+    }
+    // Somewhere else entirely; a refresh of the company on screen is not.
+    if (orgnr !== from) trail.length = 0;
+    return undefined;
   }
 
   // A rebuilt block drops the control a keyboard user was on. Find the
@@ -602,6 +623,8 @@ export function createPanelPainter(
     paintBack();
     // A heal swaps in the figures quietly: no reveal animation.
     paintResult(view, paint, !paint.heal);
+    if (heading && !paint.heal) main.dataset.nav = heading;
+    heading = undefined;
     badge(paint.tabId, view);
     if (landOnTab) {
       landOnTab = false;
@@ -623,6 +646,7 @@ export function createPanelPainter(
       closeSearch(false);
       lastOrgnr = orgnr;
       if (orgnr !== drillTo) drillFrom = undefined;
+      heading = headingFor(orgnr);
       shown = undefined;
       watchIdent(undefined);
       setState('loading', 'loading');
@@ -665,6 +689,8 @@ export function createPanelPainter(
       });
       // The top and the footer are rebuilt; a focused control in them
       // (a copy button, «Feil bedrift?», «Oppdater») is found again.
+      // A quiet swap: the rebuilt blocks must not arrive again.
+      main.classList.remove('reveal');
       rebuildKeepingFocus(
         () => [...(shown?.top ?? []), foot],
         () => {
