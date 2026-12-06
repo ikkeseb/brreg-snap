@@ -6,6 +6,8 @@ Browser-specific lines are prefixed `[chrome]` / `[firefox]`.
 
 ## [Unreleased]
 
+## [1.6.5] — 2026-12-06
+
 ### Changed
 
 - The answer now arrives in the manner of its tone: checks are drawn, a
@@ -672,7 +674,8 @@ name; functionality unchanged from the pre-1.0 development branch.
   `activeTab` + `storage` + `menus` + the brreg host.
 - Zero runtime dependencies in the shipped bundle.
 
-[Unreleased]: https://github.com/ikkeseb/brreg-snap/compare/v1.6.4...HEAD
+[Unreleased]: https://github.com/ikkeseb/brreg-snap/compare/v1.6.5...HEAD
+[1.6.5]: https://github.com/ikkeseb/brreg-snap/compare/v1.6.4...v1.6.5
 [1.6.4]: https://github.com/ikkeseb/brreg-snap/compare/v1.6.3...v1.6.4
 [1.6.3]: https://github.com/ikkeseb/brreg-snap/compare/v1.6.2...v1.6.3
 [1.6.2]: https://github.com/ikkeseb/brreg-snap/compare/v1.6.1...v1.6.2
