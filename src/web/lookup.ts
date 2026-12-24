@@ -115,9 +115,9 @@ function linksIn(text: string): { urls: string[]; broken: boolean; padded: boole
   const addBare = (piece: string): void => {
     if (isName) return;
     for (const word of piece.split(/\s+/)) {
-      // No address is that long before its first slash: something in it is
+      // No address is that long between two slashes: something in it is
       // there to be cut off, so the whole text goes unanswered.
-      if (word.search(/[/?#\\]|$/) > LINK_MAX) {
+      if (word.split(/[/?#\\]/).some((part) => part.length > LINK_MAX)) {
         padded = true;
         continue;
       }
