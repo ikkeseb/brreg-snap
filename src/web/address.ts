@@ -12,7 +12,7 @@ import { displayDomain } from '../lib/trust/kobling.js';
 export type Pose =
   // A whole domain in front of the real one.
   | { kind: 'front'; posed: string }
-  // A name before «@», which browsers ignore.
+  // Anything before «@», which decides nothing. No ordinary link has it.
   | { kind: 'user'; posed: string }
   // Letters from another alphabet in the domain itself.
   | { kind: 'letters' };
@@ -30,14 +30,33 @@ export interface Address {
 // subdomain («api.v2.firma.no») is never read as a name.
 const POSED = /^((?:[\p{L}\p{N}-]+\.)*?[\p{L}\p{N}-]+\.(?:no|com|net|org|se|dk|fi|eu))(?=[.-])/u;
 
-function poseOf(url: URL, host: string, domain: string): Pose | undefined {
-  const user = decodeURIComponent(url.username);
-  if (/\p{L}\.\p{L}{2,}$/u.test(user)) return { kind: 'user', posed: user.replace(/^www\./, '') };
+const POSED_MAX = 60;
 
-  const bare = host.replace(/^www\./, '');
-  const posed = POSED.exec(displayDomain(bare))?.[1];
-  // «firma.com.au»: the match is part of the real domain, not before it.
-  if (posed && !displayDomain(domain).startsWith(posed)) return { kind: 'front', posed };
+function beforeAt(url: URL): string {
+  const raw = url.username || url.password;
+  let text = raw;
+  try {
+    text = decodeURIComponent(raw);
+  } catch {
+    // No valid escape sequence: shown as it stands.
+  }
+  return text.length > POSED_MAX ? `${text.slice(0, POSED_MAX)}…` : text;
+}
+
+function poseOf(url: URL, host: string, domain: string | undefined): Pose | undefined {
+  const user = beforeAt(url);
+  if (user) return { kind: 'user', posed: user };
+
+  if (!domain) return undefined;
+  const shown = displayDomain(host.replace(/^www\./, ''));
+  const posed = POSED.exec(shown)?.[1];
+  if (posed) {
+    // «posten.no-spor.com» reaches into the real domain (no-spor.com) and
+    // still poses. «shop.firma.com.au» holds the whole name of its real
+    // domain (firma.com.au), and is only a subdomain.
+    const start = shown.length - displayDomain(domain).length;
+    if (!shown.slice(start, posed.length).includes('.')) return { kind: 'front', posed };
+  }
 
   if (/[^\p{Script=Latin}\p{N}.-]/u.test(displayDomain(domain))) return { kind: 'letters' };
   return undefined;
@@ -53,18 +72,12 @@ export function readAddress(link: string): Address | undefined {
   const host = url.hostname.toLowerCase().replace(/\.+$/, '');
   if (!host) return undefined;
   const domain = registrableDomain(host);
-  if (!domain) return { host, site: host, before: '' };
   const address: Address = {
     host,
-    site: displayDomain(domain),
-    before: displayDomain(host.slice(0, host.length - domain.length)),
+    site: domain ? displayDomain(domain) : host,
+    before: domain ? displayDomain(host.slice(0, host.length - domain.length)) : '',
   };
-  let pose: Pose | undefined;
-  try {
-    pose = poseOf(url, host, domain);
-  } catch {
-    // A username that is no valid escape sequence.
-  }
+  const pose = poseOf(url, host, domain);
   if (pose) address.pose = pose;
   return address;
 }

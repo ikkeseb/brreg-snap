@@ -67,7 +67,7 @@ html {
 }
 /* A short state (picker, empty, error) and the front page read as one
    column; the dossier gets two on a wide screen (below). */
-.app--web > :is(main, .front, .address, .back-nav) {
+.app--web > :is(main, .front, .address, .back-nav, .choose) {
   box-sizing: border-box;
   width: 100%;
   max-width: var(--col);
@@ -346,6 +346,12 @@ main:has(.recent) ~ .front .examples {
 .examples h2 {
   padding-bottom: 6px;
   border-bottom: 1px solid var(--rule-ink);
+}
+.choose {
+  padding: 10px var(--gut) 0;
+}
+.choose:not([hidden]) ~ .front .examples {
+  display: none;
 }
 .example {
   display: grid;

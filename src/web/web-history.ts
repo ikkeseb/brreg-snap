@@ -55,10 +55,19 @@ export interface WebHistory {
   address(): WebAddress;
   // A new lookup, of a site or (undefined) of a company: its own entry,
   // so Back leads to what was on screen before it.
-  begin(host: string | undefined): void;
+  // `link`: the whole link, when its host alone does not tell what was
+  // wrong with it. Kept in the entry, never in the address.
+  begin(host: string | undefined, link?: string): void;
+  // The link the entry on screen was looked up from.
+  link(): string | undefined;
   // A Back / Forward landed on an entry written earlier.
   moved(): void;
   home(): void;
+}
+
+function linkOf(state: unknown): string | undefined {
+  const link = (state as { link?: unknown } | null)?.link;
+  return typeof link === 'string' ? link : undefined;
 }
 
 export function createWebHistory(win: Window): WebHistory {
@@ -66,6 +75,7 @@ export function createWebHistory(win: Window): WebHistory {
   // The next entry the panel writes is a new lookup, not a correction of
   // the one on screen.
   let pushNext = false;
+  let begun = linkOf(win.history.state);
 
   const address = (): WebAddress => parseFragment(win.location.hash);
 
@@ -80,6 +90,14 @@ export function createWebHistory(win: Window): WebHistory {
     const key = orgnr ? (auto?.replace(/^www\./, '') ?? orgnr) : host?.replace(/^www\./, '');
     if (!key) return win.location.pathname;
     return `#${key}${tab && tab !== DEFAULT_TAB ? `/${tab}` : ''}`;
+  }
+
+  // The panel's entries for this lookup carry its link too; a company
+  // reached in another way has no host, and gets none.
+  function withLink(state: unknown): unknown {
+    if (!begun || typeof state !== 'object' || state === null) return state;
+    if (isHistoryEntry(state) && state.host === undefined) return state;
+    return { ...state, link: begun };
   }
 
   function search(): string {
@@ -101,15 +119,15 @@ export function createWebHistory(win: Window): WebHistory {
           return win.history.state as unknown;
         },
         pushState(state, unused, url) {
-          win.history.pushState(state, unused, fragment(url, state));
+          win.history.pushState(withLink(state), unused, fragment(url, state));
         },
         replaceState(state, unused, url) {
           const next = fragment(url, state);
           const leavesHome = !win.location.hash && next.startsWith('#');
           const push = leavesHome || (pushNext && next !== win.location.hash);
           pushNext = false;
-          if (push) win.history.pushState(state, unused, next);
-          else win.history.replaceState(state, unused, next);
+          if (push) win.history.pushState(withLink(state), unused, next);
+          else win.history.replaceState(withLink(state), unused, next);
         },
         back: () => win.history.back(),
       },
@@ -123,18 +141,22 @@ export function createWebHistory(win: Window): WebHistory {
       },
     },
     address,
-    begin(next) {
+    link: () => linkOf(win.history.state),
+    begin(next, link) {
       host = next;
+      begun = link;
       const key = next?.replace(/^www\./, '');
       pushNext = key === undefined;
-      if (key && win.location.hash !== `#${key}`) win.history.pushState(null, '', `#${key}`);
+      if (key && win.location.hash !== `#${key}`) win.history.pushState(withLink({}), '', `#${key}`);
     },
     moved() {
       const state: unknown = win.history.state;
       host = isHistoryEntry(state) ? state.host : address().host;
+      begun = linkOf(state);
     },
     home() {
       host = undefined;
+      begun = undefined;
       pushNext = false;
       if (win.location.hash) win.history.pushState(null, '', win.location.pathname);
     },

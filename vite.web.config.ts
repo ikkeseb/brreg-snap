@@ -104,7 +104,8 @@ function stampServiceWorker(): void {
   const swPath = join(DIST, 'sw.js');
   const sw = readFileSync(swPath, 'utf8');
 
-  const hash = createHash('sha256').update(sw);
+  // _headers too: the cached page keeps the CSP it was served with.
+  const hash = createHash('sha256').update(sw).update(readFileSync(join(DIST, '_headers')));
   for (const file of files) hash.update(`\0${file}\0`).update(readFileSync(join(DIST, file)));
 
   const stamps: Record<string, string> = {

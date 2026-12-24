@@ -38,12 +38,16 @@ What differs from the panel:
 <!-- SECTION: address -->
 ## Reading a paste, and where a link goes
 
-`src/web/lookup.ts` reads what was pasted: a link anywhere in the text
-wins over nine digits beside it (a parcel number), unless the text says
-«Org.nr». `src/web/address.ts` says where the link goes: the registrable
-domain in ink, what stands before it muted, and a warning when that part
-poses as a domain of its own (`brreg.no.example.com`,
-`brreg.no@example.com`) or the domain has letters from another alphabet.
+`src/web/lookup.ts` reads what was pasted. A link always wins over an
+org.nr beside it, however the text names it: whoever wrote the message
+chose both, and only the link is where you end up. Links to more than one
+site are put to the user, since a message can lead with a genuine one.
+
+`src/web/address.ts` says where the link goes: the registrable domain in
+ink, what stands before it muted, and a warning when that part poses as a
+domain of its own (`brreg.no.example.com`), when anything stands before
+an «@» (`brreg.no@example.com`), or when the domain has letters from
+another alphabet.
 
 It states what the address says and never judges the site. There is no
 list of good or bad sites, for the reason there is no hostname → orgnr
@@ -64,10 +68,12 @@ result to what was there before it.
 <!-- SECTION: install -->
 ## Installed, and shared to
 
-The manifest's `share_target` puts a shared link in the query of `/`.
-`src/web/sw.ts` answers every navigation from its own cache, so once the
-page is installed that query never leaves the phone, and `main.ts` moves
-it out of the address bar at once. Android's Chrome is the one that
+The manifest's `share_target` puts what was shared in the query of `/`.
+`src/web/sw.ts` answers every navigation from its own cache, so with the
+worker in place that query never leaves the phone, and `main.ts` moves it
+out of the address bar at once. If the browser has dropped the worker and
+kept the app, the next share does reach the host of the page, once: a
+static host, whose request log is then the place it could show. Android's Chrome is the one that
 offers both the install and the share target; iOS and Firefox have no
 `share_target`, and there the clipboard is the way in.
 

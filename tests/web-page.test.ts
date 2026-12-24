@@ -19,8 +19,17 @@ describe('readLookup', () => {
     ['www.komplett.no', { kind: 'link', url: 'https://www.komplett.no/' }],
     ['kundeservice@firma.no', { kind: 'link', url: 'https://firma.no/' }],
     ['blåbær.no', { kind: 'link', url: 'https://xn--blbr-roah.no/' }],
-    // A footer names its org.nr, whatever else it holds.
-    ['Firma AS · Org.nr. 923 609 016 · www.firma.no', { kind: 'orgnr', orgnr: '923609016' }],
+    // A message can name any company's org.nr: the link is what counts.
+    ['DNB org.nr 984851006. Logg inn: https://example.com/a', { kind: 'link', url: 'https://example.com/a' }],
+    ['https://example.com/?orgnr=984851006', { kind: 'link', url: 'https://example.com/?orgnr=984851006' }],
+    // … and lead with a genuine one.
+    ['Fra https://dnb.no: logg inn på example.com/a', { kind: 'links', urls: ['https://dnb.no/', 'https://example.com/a'] }],
+    ['Firma AS · Org.nr. 923 609 016', { kind: 'orgnr', orgnr: '923609016' }],
+    // A name in front of «@» never becomes the site.
+    ['dnb.no@example.com/betal', { kind: 'link', url: 'https://dnb.no@example.com/betal' }],
+    ['https://dnb.no"@example.com/', { kind: 'link', url: 'https://dnb.no%22@example.com/' }],
+    ['ola.nordmann@firma.no', { kind: 'link', url: 'https://firma.no/' }],
+    ['Se <https://www.firma.no/om>.', { kind: 'link', url: 'https://www.firma.no/om' }],
     ['923 609 016', { kind: 'orgnr', orgnr: '923609016' }],
     // Names, with and without a dot in them.
     ['Finn.no AS', { kind: 'name', query: 'Finn.no AS' }],
@@ -37,6 +46,7 @@ describe('readAddress', () => {
     ['https://posten.no.spor.example.com/x', 'example.com', { kind: 'front', posed: 'posten.no' }],
     ['https://posten.no-spor.com/', 'no-spor.com', { kind: 'front', posed: 'posten.no' }],
     ['https://posten.no@example.com/', 'example.com', { kind: 'user', posed: 'posten.no' }],
+    ['https://Posten%@example.com/', 'example.com', { kind: 'user' }],
     // Cyrillic letters that look Latin.
     ['https://роѕten.no/', 'роѕten.no', { kind: 'letters' }],
   ])('says where %s goes', (url, site, pose) => {
@@ -48,6 +58,7 @@ describe('readAddress', () => {
     'https://nettbank.dnb.no/',
     'https://api.v2.firma.no/',
     'https://www.firma.com.au/',
+    'https://shop.firma.com.au/',
     'https://shop.firma.co.uk/',
     'https://blåbær.no/',
   ])('leaves the ordinary %s alone', (url) => {

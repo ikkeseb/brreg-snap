@@ -29,7 +29,7 @@ import {
 import type { TabFields } from '../lib/panel-follow.js';
 import { rejectChoice } from '../lib/ui/reject-flow.js';
 import { getRecent, pushRecent } from '../lib/ui/recent.js';
-import { resolveTabContext } from '../lib/ui/resolve-tab.js';
+import { hostOf, resolveTabContext } from '../lib/ui/resolve-tab.js';
 import { button, el, glyph, icon, link } from '../lib/view/components/dom.js';
 import { liveRegionOf } from '../lib/view/components/live.js';
 import { brandMark } from '../lib/view/components/masthead.js';
@@ -162,21 +162,37 @@ function main(): void {
           atHome = false;
           setCompany(paint.company.enhet.navn);
           painter.result(paint);
+          tellAnswer();
+        },
+        picker(...args) {
+          painter.picker(...args);
+          tellAnswer();
         },
         empty(paint) {
           atHome = paint.host === undefined && !clearing;
           setCompany(undefined);
           painter.empty({ ...paint, focus: paint.focus && desk.matches && !clearing });
           if (paint.host !== undefined && !paint.degraded) adviseNoMatch();
+          if (!clearing) tellAnswer();
         },
       };
     },
     history: createPanelHistory(web.window),
     hasFocus: () => document.hasFocus(),
+    // Links to this page never get this far (submit).
     ownUrlPrefix: `${window.location.origin}/`,
     queryActiveTab: () => Promise.resolve(undefined),
     getTab: (id) => Promise.resolve(tabs.get(id) ?? {}),
-    resolveTab: resolveTabContext,
+    // A lookup always answers for its host, a failed one included: with
+    // no host the panel would think it is still where it was.
+    resolveTab: async (url, title) => {
+      const host = hostOf(url);
+      try {
+        return { host, ...(await resolveTabContext(url, title)) };
+      } catch {
+        return { host, degraded: true };
+      }
+    },
     searchHost: searchByHostnameDetailed,
     loadCompany: (orgnr, opts) => loadCompany(orgnr, { ...opts, regnskap: false }),
     invalidateCache,
@@ -200,13 +216,21 @@ function main(): void {
   }
 
   // Nothing found says little about a site, and a phone user can do
-  // something about it: the shop must state its org.nr.
+  // something about it: the shop must state its org.nr. The painter's
+  // own line stays the node it is: «Glem valget» is hung after it.
   function adviseNoMatch(): void {
     const text = app.querySelector('.empty > p');
-    text?.replaceWith(
-      el('p', undefined, WEB_COPY.noMatchMeans),
-      el('p', 'empty__next', WEB_COPY.noMatchNext),
-    );
+    if (!text) return;
+    text.textContent = WEB_COPY.noMatchMeans;
+    text.after(el('p', 'empty__next', WEB_COPY.noMatchNext));
+  }
+
+  // A lookup moves no focus (a phone's keyboard, a reader's place), so
+  // the answer is said: who, and the headline.
+  function tellAnswer(): void {
+    if (atHome) return;
+    const heads = app.querySelectorAll('h1, .answer__head');
+    live.announce([...heads].map((h) => h.textContent).join('. '));
   }
 
   // --- lookups ----------------------------------------------------------------
@@ -237,6 +261,7 @@ function main(): void {
 
   function submit(text: string, title?: string): void {
     const lookup = readLookup(text);
+    choose.hidden = true;
     if (lookup.kind === 'none') {
       field.focus();
       return;
@@ -254,8 +279,42 @@ function main(): void {
       leaveAddress(() => controller.follow({ kind: 'company', orgnr: lookup.orgnr, method: 'manual' }));
       return;
     }
-    web.begin(readAddress(lookup.url)?.host);
+    if (lookup.kind === 'links') {
+      askWhich(lookup.urls);
+      return;
+    }
+    // An answer someone shared («Del svaret»): open it, don't look up
+    // the page itself. The address change comes back as a popstate.
+    const { origin, hash } = new URL(lookup.url);
+    if (origin === window.location.origin) {
+      if (hash && hash !== window.location.hash) window.location.hash = hash;
+      return;
+    }
+    const address = readAddress(lookup.url);
+    web.begin(address?.host, address?.pose?.kind === 'user' ? lookup.url : undefined);
     lookUpSite(lookup.url, title);
+  }
+
+  // A message with links to several sites: which one is being asked
+  // about is not for the page to guess.
+  const choose = byId('choose');
+  function askWhich(urls: string[]): void {
+    goHome();
+    choose.replaceChildren(el('h2', 'cap', WEB_COPY.whichLink), ...urls.map((url) => linkRow(url)));
+    choose.hidden = false;
+    live.announce(WEB_COPY.whichLink);
+  }
+
+  function linkRow(url: string, what?: string): HTMLElement {
+    const address = readAddress(url)!;
+    const row = button('example');
+    const name = el('span', 'example__host');
+    if (address.before) name.appendChild(el('span', 'address__before', address.before));
+    name.appendChild(el('b', undefined, address.site));
+    row.append(name, icon('i-chev'));
+    if (what) row.appendChild(el('span', 'example__what', what));
+    row.addEventListener('click', () => submit(url));
+    return row;
   }
 
   // The front page, also from a result (the mark).
@@ -269,16 +328,22 @@ function main(): void {
     syncView();
   }
 
+  function goHome(): void {
+    web.home();
+    showHome();
+  }
+
   // What the address bar says: on load, and after Back / Forward.
   function showAddress(): void {
+    choose.hidden = true;
     const { host, orgnr } = web.address();
     const state: unknown = window.history.state;
     if (orgnr || (host && (state as { orgnr?: unknown } | null)?.orgnr)) {
       const from = (state as { host?: string } | null)?.host;
-      paintAddress(from ? readAddress(`https://${from}/`) : undefined);
+      paintAddress(from ? readAddress(web.link() ?? `https://${from}/`) : undefined);
       controller.restore(state);
     } else if (host) {
-      lookUpSite(`https://${host}/`);
+      lookUpSite(web.link() ?? `https://${host}/`);
     } else {
       showHome();
     }
@@ -302,10 +367,13 @@ function main(): void {
     (ev) => {
       if (ev.target !== field) return;
       const lookup = readLookup(field.value);
-      if (lookup.kind !== 'link') {
+      if (lookup.kind !== 'link' && lookup.kind !== 'links') {
         offer(undefined);
         // Emptied again on the front page: the front page is back.
         if (lookup.kind === 'none' && atHome) showHome();
+        // A name typed over a lookup still under way: the name is what
+        // the user wants now, and a late answer must not wipe it.
+        if (lookup.kind === 'name' && app.dataset.state === 'loading') goHome();
         return;
       }
       ev.stopPropagation();
@@ -376,24 +444,13 @@ function main(): void {
     ev.preventDefault();
     if (body.dataset.view === 'home') return;
     glide(() => {
-      web.home();
-      showHome();
+      goHome();
       window.scrollTo(0, 0);
     });
   });
 
   const examples = byId('examples');
-  for (const { text, what } of EXAMPLES) {
-    const address = readAddress(`https://${text}/`);
-    if (!address) continue;
-    const row = button('example');
-    const name = el('span', 'example__host');
-    if (address.before) name.appendChild(el('span', 'address__before', address.before));
-    name.appendChild(el('b', undefined, address.site));
-    row.append(name, el('span', 'example__what', what), icon('i-chev'));
-    row.addEventListener('click', () => submit(text));
-    examples.appendChild(row);
-  }
+  for (const { text, what } of EXAMPLES) examples.appendChild(linkRow(`https://${text}/`, what));
   const desktop = byId('desktop');
   desktop.append(
     `${WEB_COPY.desktop} `,
