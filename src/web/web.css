@@ -57,6 +57,7 @@ html {
 @container (max-width: 480px) {
   .app--web .foot__row {
     flex-direction: column;
+    align-items: flex-start;
     gap: 6px;
   }
 }
@@ -171,6 +172,9 @@ html {
 }
 .app--web .evidence {
   line-height: 20px;
+}
+.app--web .person > :last-child {
+  flex: none;
 }
 /* The picker's digits are keys, and a phone has none. */
 @media (hover: none) {

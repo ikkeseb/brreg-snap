@@ -27,6 +27,16 @@ describe('readLookup', () => {
     ['Firma AS · Org.nr. 923 609 016', { kind: 'orgnr', orgnr: '923609016' }],
     // A name in front of «@» never becomes the site.
     ['dnb.no@example.com/betal', { kind: 'link', url: 'https://dnb.no@example.com/betal' }],
+    ['example.com/a.no@dnb.no/x', { kind: 'link', url: 'https://example.com/a.no@dnb.no/x' }],
+    // Nothing hides behind a genuine link, or far down in a long text.
+    ['https://dnb.no"https://example.com/a', { kind: 'links', urls: ['https://dnb.no/', 'https://example.com/a'] }],
+    ['<https://dnb.no><https://example.com/a>', { kind: 'links', urls: ['https://dnb.no/', 'https://example.com/a'] }],
+    [`https://dnb.no ${'takk '.repeat(3000)} example.com/a`, { kind: 'links', urls: ['https://dnb.no/', 'https://example.com/a'] }],
+    // A host goes on where a browser reads on, whatever it looks like.
+    ['dnb.no。example.com', { kind: 'link', url: 'https://dnb.no.example.com/' }],
+    ['dnb.no%2eexample.com/a', { kind: 'link', url: 'https://dnb.no.example.com/a' }],
+    ['DNB org.nr 984851006 https://dnb.no%40example.com', { kind: 'broken' }],
+    ['support.no@firma.no', { kind: 'link', url: 'https://firma.no/' }],
     ['https://dnb.no"@example.com/', { kind: 'link', url: 'https://dnb.no%22@example.com/' }],
     ['ola.nordmann@firma.no', { kind: 'link', url: 'https://firma.no/' }],
     ['Se <https://www.firma.no/om>.', { kind: 'link', url: 'https://www.firma.no/om' }],
@@ -36,7 +46,7 @@ describe('readLookup', () => {
     ['Rema 1000', { kind: 'name', query: 'Rema 1000' }],
     ['Takk for sist.Hilsen Kari', { kind: 'name', query: 'Takk for sist.Hilsen Kari' }],
     ['  ', { kind: 'none' }],
-  ])('%s', (text, want) => {
+  ])('%.80s', (text, want) => {
     expect(readLookup(text)).toEqual(want);
   });
 });

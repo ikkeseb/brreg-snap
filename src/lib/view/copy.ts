@@ -385,6 +385,7 @@ export const WEB_COPY = {
   share: 'Del svaret',
   linkCopied: 'Lenken er kopiert',
   examples: 'Prøv',
+  brokenLink: 'Lenken er ikke skrevet slik en nettleser kan åpne den.',
   whichLink: 'Meldingen har flere lenker. Hvilken?',
   exampleReal: 'en vanlig adresse',
   exampleDisguised: 'en adresse som later som',

@@ -266,6 +266,10 @@ function main(): void {
       field.focus();
       return;
     }
+    if (lookup.kind === 'broken') {
+      say(WEB_COPY.brokenLink);
+      return;
+    }
     if (lookup.kind === 'name') {
       field.value = lookup.query;
       field.focus();
@@ -288,6 +292,8 @@ function main(): void {
     const { origin, hash } = new URL(lookup.url);
     if (origin === window.location.origin) {
       if (hash && hash !== window.location.hash) window.location.hash = hash;
+      else if (hash) showAddress();
+      else goHome();
       return;
     }
     const address = readAddress(lookup.url);
@@ -300,6 +306,13 @@ function main(): void {
   const choose = byId('choose');
   function askWhich(urls: string[]): void {
     goHome();
+    // On the front page's own entry, so Back from one of them is back to
+    // the choice.
+    window.history.replaceState({ choose: urls }, '');
+    showChoice(urls);
+  }
+
+  function showChoice(urls: string[]): void {
     choose.replaceChildren(el('h2', 'cap', WEB_COPY.whichLink), ...urls.map((url) => linkRow(url)));
     choose.hidden = false;
     live.announce(WEB_COPY.whichLink);
@@ -319,6 +332,8 @@ function main(): void {
 
   // The front page, also from a result (the mark).
   function showHome(): void {
+    choose.hidden = true;
+    live.announce('');
     paintAddress(undefined);
     controller.follow({ kind: 'empty' });
     // Again, by hand: a panel already empty is kept as it is, and here
@@ -335,9 +350,9 @@ function main(): void {
 
   // What the address bar says: on load, and after Back / Forward.
   function showAddress(): void {
-    choose.hidden = true;
     const { host, orgnr } = web.address();
     const state: unknown = window.history.state;
+    choose.hidden = true;
     if (orgnr || (host && (state as { orgnr?: unknown } | null)?.orgnr)) {
       const from = (state as { host?: string } | null)?.host;
       paintAddress(from ? readAddress(web.link() ?? `https://${from}/`) : undefined);
@@ -346,6 +361,8 @@ function main(): void {
       lookUpSite(web.link() ?? `https://${host}/`);
     } else {
       showHome();
+      const urls = (state as { choose?: unknown } | null)?.choose;
+      if (Array.isArray(urls)) showChoice(urls.filter((u): u is string => typeof u === 'string'));
     }
   }
 
@@ -367,7 +384,8 @@ function main(): void {
     (ev) => {
       if (ev.target !== field) return;
       const lookup = readLookup(field.value);
-      if (lookup.kind !== 'link' && lookup.kind !== 'links') {
+      choose.hidden = true;
+      if (lookup.kind === 'name' || lookup.kind === 'orgnr' || lookup.kind === 'none') {
         offer(undefined);
         // Emptied again on the front page: the front page is back.
         if (lookup.kind === 'none' && atHome) showHome();

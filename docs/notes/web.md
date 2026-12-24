@@ -41,7 +41,12 @@ What differs from the panel:
 `src/web/lookup.ts` reads what was pasted. A link always wins over an
 org.nr beside it, however the text names it: whoever wrote the message
 chose both, and only the link is where you end up. Links to more than one
-site are put to the user, since a message can lead with a genuine one.
+site are put to the user, since a message can lead with a genuine one,
+and nothing in the text is skipped, since the other could hide there.
+
+The rule for a change here: the page may never name another site than the
+one `new URL()` opens for the same text, unless it warns or asks. A link
+no browser could open is said to be broken, never guessed at.
 
 `src/web/address.ts` says where the link goes: the registrable domain in
 ink, what stands before it muted, and a warning when that part poses as a
