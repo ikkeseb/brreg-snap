@@ -44,15 +44,19 @@ function beforeAt(url: URL): string {
   return text.length > POSED_MAX ? `${text.slice(0, POSED_MAX)}…` : text;
 }
 
-// What an ordinary address is written with, accents aside: a–z, the
-// Nordic, Sámi and German letters, and «_» in a subdomain. Open-ended the other
-// way: a list of look-alikes could never be complete.
-const ORDINARY = /^[a-z0-9._æøðþđŧŋß-]*$/;
-const LOOKS: Record<string, string> = { ø: 'o', ð: 'd', đ: 'd', ŧ: 't', ŋ: 'n' };
+// What an ordinary address is written with: the letters Norid allows in a
+// .no domain, and «_» in a subdomain. Anything else warns, since a list of
+// look-alikes could never be complete.
+const ORDINARY = /^[a-z0-9._áàäčçđéèêïŋńñóòôöšŧüžæøå-]*$/;
+const LOOKS: Record<string, string> = { ø: 'o', đ: 'd', ŧ: 't', ŋ: 'n' };
 
-const noAccents = (text: string): string => text.normalize('NFD').replace(/\p{M}/gu, '');
 // The letters as an eye in a hurry takes them.
-const plain = (text: string): string => noAccents(text).replace(/[øðđŧŋ]/g, (c) => LOOKS[c] ?? c);
+function plain(text: string): string {
+  return text
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .replace(/[øđŧŋ]/g, (c) => LOOKS[c] ?? c);
+}
 
 function posedIn(shown: string, site: string): string | undefined {
   const posed = POSED.exec(shown)?.[1];
@@ -73,7 +77,7 @@ function poseOf(url: URL, host: string, domain: string | undefined): Pose | unde
   const posed = posedIn(shown, site);
   if (posed) return { kind: 'front', posed };
 
-  if (!ORDINARY.test(noAccents(shown)) || posedIn(plain(shown), plain(site))) return { kind: 'letters' };
+  if (!ORDINARY.test(shown) || posedIn(plain(shown), plain(site))) return { kind: 'letters' };
   return undefined;
 }
 

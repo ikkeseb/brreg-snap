@@ -87,7 +87,7 @@ function linkLength(word: string): number {
 // still lead where the domain after the «@» does.
 function withPosed(url: string, before: string, path: string): string {
   const user = /([^\s/\\?#@:"'<>«»]+)@$/.exec(before.slice(-200))?.[1];
-  if (!user || !/\.(?:no|com|net|org)$/i.test(user) || path.length < 2) return url;
+  if (!user || !/\.(?:no|com|net|org)$/i.test(user) || !path) return url;
   const posed = asUrl(url.replace('//', `//${encodeURIComponent(user)}@`));
   return posed && new URL(posed).host === new URL(url).host ? posed : url;
 }

@@ -41,8 +41,8 @@ What differs from the panel:
 `src/web/lookup.ts` reads what was pasted. A link always wins over an
 org.nr beside it or inside it, however the text names it: whoever wrote
 the message chose both, and only the link is where you end up. So
-`main.ts` hands the resolver the host alone, where the extension also
-reads an org.nr from the url and the title. Links to more than one
+`main.ts` resolves with `readOrgnr: false`, where the extension also reads
+an org.nr from the url and the title. Links to more than one
 site are put to the user, since a message can lead with a genuine one,
 and nothing in the text is skipped, since the other could hide there.
 
@@ -57,7 +57,7 @@ another domain, bare and wrapped in a message, before you trust it.
 ink, what stands before it muted, and a warning when that part poses as a
 domain of its own (`brreg.no.example.com`), when anything stands before
 an «@» (`brreg.no@example.com`), or when characters pass for others: any that
-no ordinary Norwegian address has, or an accent on a posed ending
+no .no domain can have, or an accent on a posed ending
 (`brreg.nó.example.com`).
 
 When nothing is found, the page says what that does and does not mean,

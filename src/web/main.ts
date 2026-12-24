@@ -197,10 +197,9 @@ function main(): void {
     resolveTab: async (url, title) => {
       const host = hostOf(url);
       try {
-        // The host alone decides who stands behind a link: an org.nr in
-        // its path or title is only what its writer put there.
-        const context = host ? await resolveTabContext(`https://${host}/`, title.replace(/\d/g, ' ')) : {};
-        return { host, ...context };
+        // Who owns the host stands behind a link: an org.nr in it or in
+        // its title is only what its writer put there.
+        return { host, ...(await resolveTabContext(url, title, { readOrgnr: false })) };
       } catch {
         return { host, degraded: true };
       }

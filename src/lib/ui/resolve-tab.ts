@@ -62,15 +62,18 @@ async function exists(orgnr: string): Promise<boolean> {
 // instead. The existence check is the enhet fetch the view needs
 // anyway, cached for the load that follows; a network failure keeps
 // the orgnr so the load shows the real error.
+// `readOrgnr: false` leaves the first step out: the web page is handed
+// links by strangers (docs/notes/web.md § address).
 // The title rides along to the hostname search as a word-boundary hint
 // (hostname-search.ts § title segmentation).
 export async function resolveTabContext(
   url: string,
   title: string,
+  opts: { readOrgnr: boolean } = { readOrgnr: true },
 ): Promise<TabContext> {
   if (!url && !title) return {};
   const host = hostOf(url);
-  const sync = resolveOrgnr({ url, title });
+  const sync = opts.readOrgnr ? resolveOrgnr({ url, title }) : undefined;
   if (sync && !(host && (await getRejectedChoices(host)).includes(sync.orgnr))) {
     if (await exists(sync.orgnr)) {
       return { orgnr: sync.orgnr, host, method: sync.method };
