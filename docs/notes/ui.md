@@ -271,6 +271,11 @@ three shed classes, which is why the popup has a one-line version. A verdict get
 line, because konkurs (586) or the spoof (581) plus a line would sit
 too close to the cap for a longer name.
 
+The ok answer's line about the site (§ loudness) is paid for with the air
+around the answer in the popup, 22 px of it, so the regnskap row keeps
+its money: re-measured 2026-12-24, dnb 581, equinor, tomra, tine, nortura
+and rema 599, nothing shed.
+
 The design rules below keep the common states under the cap. Names,
 leaders and parent companies are as long as the registry has them, so
 the popup also fits itself: after every paint and the font swap,
