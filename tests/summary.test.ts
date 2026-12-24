@@ -30,7 +30,7 @@ const konkursRoller = konkursRollerJson as RollerResponse;
 const FETCHED = new Date(2026, 8, 24, 14, 5).getTime();
 const SOURCE = 'Kilde: Brønnøysundregistrene (NLOD 2.0), hentet 24.09.2026 kl. 14.05';
 
-const OK: Answer = { tone: 'ok', headline: 'Ingen varsler i registeret', findings: [] };
+const OK: Answer = { tone: 'ok', headline: 'Ingen varsler om selskapet', findings: [] };
 
 const EQUINOR_SIGNALS: Signal[] = [
   { key: 'status', label: 'Status', value: 'Aktiv', tone: 'ok' },
@@ -55,7 +55,7 @@ describe('buildSummary', () => {
     expect(buildSummary(input())).toBe(
       [
         'EQUINOR ASA (org.nr 923 609 016)',
-        'Ingen varsler i registeret',
+        'Ingen varsler om selskapet',
         'Status: Aktiv · Alder: 54 år (stiftet 1972) · Ansatte: 21 272 · Regnskap: 2025 levert',
         // Fixture names are fictional (tests/fixtures/brreg/README.md).
         'Daglig leder: Kari Nordmann · Styreleder: Ola Nordmann',
@@ -145,7 +145,7 @@ describe('buildSummary', () => {
     expect(text).toBe(
       [
         'EQUINOR ASA (org.nr 923 609 016)',
-        'Ingen varsler i registeret',
+        'Ingen varsler om selskapet',
         SOURCE,
         'https://virksomhet.brreg.no/nb/oppslag/enheter/923609016',
       ].join('\n'),

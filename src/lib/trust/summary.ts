@@ -56,7 +56,7 @@ export function brregUrl(orgnr: string): string {
 // The snippet, one fact per line:
 //
 //   EQUINOR ASA (org.nr 923 609 016)
-//   Ingen varsler i registeret
+//   Ingen varsler om selskapet
 //   Status: Aktiv · Alder: 54 år (stiftet 1972) · Ansatte: 21 272 · Regnskap: 2025 levert
 //   Daglig leder: Kari Nordmann · Styreleder: Ola Nordmann
 //   Kobling (equinor.com): …

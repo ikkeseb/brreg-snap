@@ -9,7 +9,8 @@
 //       rekonstruksjon), each merknad, an uncertain kobling, a company
 //       under a year old, regnskap. One → it is the headline; more →
 //       «<n> ting å merke seg»
-//   (d) otherwise «Ingen varsler i registeret»
+//   (d) otherwise «Ingen varsler om selskapet», and on a site the line
+//       that it is no verdict on the site
 //
 // Endringer are neutral information and never raise the tone: a big
 // company's board changes all the time. They are not an input here.
@@ -23,7 +24,10 @@ import { firstSentence } from './merknader.js';
 import { ageBasis, expectedLatestFiledYear, monthsSince } from './signals.js';
 import type { Answer, Finding, Kobling, Merknad, Signal } from './types.js';
 
-export const NO_WARNINGS_HEADLINE = 'Ingen varsler i registeret';
+// About the company, in so many words: next to a green seal «Ingen
+// varsler i registeret» was read as «this website is safe».
+export const NO_WARNINGS_HEADLINE = 'Ingen varsler om selskapet';
+export const SITE_NOT_JUDGED = 'Det sier ikke om nettstedet er trygt.';
 // The mismatch headline in parts, so the view can set the key word in
 // red while the DOM stays one sentence (stampOf in view/trust-view.ts).
 export const MISMATCH_PARTS = { pre: 'Nettstedet er', word: 'ikke koblet', rest: 'til selskapet' } as const;
@@ -181,5 +185,8 @@ export function deriveAnswer({
       findings,
     };
   }
-  return { tone: 'ok', headline: NO_WARNINGS_HEADLINE, findings: [] };
+  const answer: Answer = { tone: 'ok', headline: NO_WARNINGS_HEADLINE, findings: [] };
+  // A kobling means there is a site on screen to mistake it for.
+  if (kobling) answer.supporting = SITE_NOT_JUDGED;
+  return answer;
 }

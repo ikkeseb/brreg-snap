@@ -84,6 +84,18 @@ function routeBrreg(routes: Record<string, () => Response>): void {
   });
 }
 
+// The two requests a name search can make (src/lib/name-search.ts).
+const bySize = (navn: string): string =>
+  `${API}/enheter?navn=${navn}&navnMetodeForSoek=FORTLOEPENDE&sort=antallAnsatte%2CDESC&size=20`;
+const byMatch = (navn: string): string => `${API}/enheter?navn=${navn}&size=10`;
+
+let nextOrgnr = 900000000;
+const company = (navn: string, antallAnsatte?: number): SearchHit => ({
+  organisasjonsnummer: String((nextOrgnr += 1)),
+  navn,
+  ...(antallAnsatte === undefined ? {} : { antallAnsatte }),
+});
+
 function fetchedUrls(): string[] {
   return fetchMock.mock.calls.map(([u]) => String(u));
 }
@@ -198,13 +210,50 @@ describe('manual search', () => {
 
   it('still searches names', async () => {
     routeBrreg({
-      [`${API}/enheter?navn=dnb+bank&size=10`]: () =>
-        json({ _embedded: { enheter: [enhetDnb] } }),
+      [bySize('dnb+bank')]: () => json({}),
+      [byMatch('dnb+bank')]: () => json({ _embedded: { enheter: [enhetDnb] } }),
     });
     const { resultsEl, type, hits } = setup();
     await type('dnb bank');
     await vi.waitFor(() => expect(hits()).toHaveLength(1));
     expect(resultsEl.textContent).toContain('DNB BANK\u00A0ASA');
+  });
+
+  it('puts the largest companies that begin with the word first, the rest under', async () => {
+    // The register's own answers for «tine», shortened: by employees it
+    // mixes in look-alikes, by match it leaves TINE SA out.
+    const tineSa = company('TINE SA', 4914);
+    const hedsten = company('TINE HEDSTEN AS', 20);
+    routeBrreg({
+      [bySize('tine')]: () =>
+        json({ _embedded: { enheter: [tineSa, company('TINDE HYTTER AS', 114), hedsten] } }),
+      [byMatch('tine')]: () =>
+        json({
+          _embedded: {
+            enheter: [company('TINEJOSSI'), company('SENIORKLUBBEN TINE'), company('TINE BERGLI'), hedsten],
+          },
+        }),
+    });
+    const { type, hits } = setup();
+    await type('tine');
+    await vi.waitFor(() => expect(hits()).toHaveLength(6));
+    expect(hits().map((b) => b.querySelector('b')?.textContent?.replace(/\u00a0/g, ' '))).toEqual([
+      'TINE SA',
+      'TINE HEDSTEN AS',
+      'TINE BERGLI',
+      'SENIORKLUBBEN TINE',
+      'TINDE HYTTER AS',
+      'TINEJOSSI',
+    ]);
+  });
+
+  it('asks brreg once when the largest fill the list', async () => {
+    const enheter = Array.from({ length: 12 }, (_, i) => company(`TELENOR ${i} AS`, 100 - i));
+    routeBrreg({ [bySize('telenor')]: () => json({ _embedded: { enheter } }) });
+    const { type, hits } = setup();
+    await type('telenor');
+    await vi.waitFor(() => expect(hits()).toHaveLength(10));
+    expect(fetchedUrls()).toEqual([bySize('telenor')]);
   });
 
   it('a failed orgnr lookup is a search error with a retry, not «no hits»', async () => {
@@ -220,14 +269,14 @@ describe('manual search', () => {
 
   it('search() prefills the input and searches at once (selection lookup)', async () => {
     routeBrreg({
-      [`${API}/enheter?navn=Kiwi+Norge&size=10`]: () =>
-        json({ _embedded: { enheter: [enhetDnb] } }),
+      [bySize('Kiwi+Norge')]: () => json({ _embedded: { enheter: [enhetDnb] } }),
+      [byMatch('Kiwi+Norge')]: () => json({}),
     });
     const { inputEl, controller, hits } = setup();
     controller.search('Kiwi Norge');
     expect(inputEl.value).toBe('Kiwi Norge');
     // No debounce: the request is already out.
-    expect(fetchedUrls()).toEqual([`${API}/enheter?navn=Kiwi+Norge&size=10`]);
+    expect(fetchedUrls()).toEqual([bySize('Kiwi+Norge')]);
     await vi.waitFor(() => expect(hits()).toHaveLength(1));
   });
 

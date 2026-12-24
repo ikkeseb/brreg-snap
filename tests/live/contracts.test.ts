@@ -212,6 +212,19 @@ const ANCHOR_TESTS: Record<string, () => Promise<void>> = {
     await expect(searchOne({ navn: 'FINN.no' })).resolves.toEqual([]);
   },
 
+  'name-search-order': async () => {
+    // By match the big one drowns among equals; by employees it leads.
+    const byMatch = await searchOne({ navn: 'tine', size: '10' });
+    expect(byMatch.map((h) => h.navn)).not.toContain('TINE SA');
+    const bySize = await searchOne({
+      navn: 'tine',
+      navnMetodeForSoek: 'FORTLOEPENDE',
+      sort: 'antallAnsatte,DESC',
+      size: '20',
+    });
+    expect(bySize[0]?.navn).toBe('TINE SA');
+  },
+
   'konsernstruktur': async () => {
     const top = await getJson<KonsernNode>(`${ER_API}/konsernstruktur/${EQUINOR}`);
     expect(top.status).toBe(200);

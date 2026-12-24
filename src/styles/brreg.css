@@ -316,7 +316,7 @@
 
 /* ---------- answer ------------------------------------------------------
    ONE headline in the tone of the most severe finding. Three forms:
-   .answer--ok      quiet: a 1 px divider, no tint, seal, no support line
+   .answer--ok      quiet: a 1 px divider, no tint, seal, on a site a support line
    .answer--warn    firmer band: 4 px rule, 12 % tint, 800 head, support
                     line, the way-out action inside the band
    .answer--danger  the stamped verdict: a field inset by the gutter, 2 px

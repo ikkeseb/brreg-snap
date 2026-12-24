@@ -82,7 +82,7 @@ describe('buildTrustView — a company on its own registered site', () => {
   const v = view({ company: equinor(), method: 'host-auto', host: 'www.equinor.com' });
 
   it('answers quietly and keeps the kobling first in the ledger', () => {
-    expect(v.answer).toMatchObject({ tone: 'ok', headline: 'Ingen varsler i registeret', actions: [] });
+    expect(v.answer).toMatchObject({ tone: 'ok', headline: 'Ingen varsler om selskapet', actions: [] });
     expect(v.answer.stamp).toBeUndefined();
     expect(v.ledger.map((r) => r.key)).toEqual(['kobling', 'status', 'alder', 'ansatte', 'regnskap']);
     expect(v.ledger[0]).toMatchObject({

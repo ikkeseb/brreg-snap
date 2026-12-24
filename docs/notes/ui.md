@@ -16,7 +16,9 @@ view is a calm registry extract (paper, ink, hairlines), and it
 escalates only with the answer's tone:
 
 - **ok** — not a band: a 1 px divider in `--rule-ink`, no tint, the
-  green seal, «Ingen varsler i registeret», no supporting line. Colour
+  green seal, «Ingen varsler om selskapet», and with a site on screen the
+  one line that keeps the seal from being read as a verdict on it: «Det
+  sier ikke om nettstedet er trygt.» (`docs/notes/trust.md` § answer-priority). Colour
   as a field (a tint, a tone rule) is reserved for warn and danger, so
   on a normal company the only green is the seal.
 - **warn** — a firmer band: 4 px rule, 12 % tint, headline at 800, an

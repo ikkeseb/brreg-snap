@@ -18,20 +18,19 @@
 // through the surface's live region so screen-reader users hear
 // "5 treff" instead of silence.
 
-import { searchEnheterWithParams } from '../brreg.js';
 import {
   DeletedAvdelingError,
   isNotFoundError,
   lookupOrgnr,
 } from '../company-load.js';
 import { isValidOrgnr } from '../mod11.js';
+import { searchByName } from '../name-search.js';
 import { QUERY_MAX_LENGTH } from '../panel-protocol.js';
 import type { SearchHit } from '../../types/brreg.js';
 import { COPY } from '../view/copy.js';
 
 const DEBOUNCE_MS = 250;
 const MIN_QUERY_LENGTH = 2;
-const RESULT_SIZE = 10;
 
 export type OrgnrQuery =
   | { kind: 'orgnr'; orgnr: string }
@@ -89,7 +88,7 @@ async function findByOrgnr(orgnr: string): Promise<SearchRows> {
   }
 }
 
-async function find(query: string): Promise<SearchRows> {
+async function find(query: string, stillWanted: () => boolean): Promise<SearchRows> {
   const parsed = parseOrgnrQuery(query);
   if (parsed?.kind === 'invalid') {
     return {
@@ -98,9 +97,7 @@ async function find(query: string): Promise<SearchRows> {
     };
   }
   if (parsed) return findByOrgnr(parsed.orgnr);
-  const results = await searchEnheterWithParams(
-    new URLSearchParams({ navn: query, size: String(RESULT_SIZE) }),
-  );
+  const results = await searchByName(query, stillWanted);
   if (results.length === 0) return { kind: 'note', text: COPY.noHits };
   return { kind: 'hits', hits: results.map((hit) => ({ hit })) };
 }
@@ -175,7 +172,7 @@ export function attachManualSearch(
   async function run(query: string): Promise<void> {
     const myRunId = ++runId;
     try {
-      const rows = await find(query);
+      const rows = await find(query, () => myRunId === runId);
       if (myRunId !== runId) return;
       opts.resultsEl.replaceChildren();
       if (rows.kind === 'note') {

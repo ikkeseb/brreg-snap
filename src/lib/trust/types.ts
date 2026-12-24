@@ -120,11 +120,11 @@ export interface Finding {
 
 // The one-line answer at the top of both surfaces, in the tone of the
 // most severe finding. `neutral` never heads the view: with nothing to
-// report the answer is ok («Ingen varsler i registeret»).
+// report the answer is ok («Ingen varsler om selskapet»).
 export interface Answer {
   tone: Exclude<Tone, 'neutral'>;
   // «Konkurs siden 26. aug. 2026», «Usikker kobling til bbc.co.uk»,
-  // «2 ting å merke seg», «Ingen varsler i registeret»
+  // «2 ting å merke seg», «Ingen varsler om selskapet»
   headline: string;
   // One supporting line: bostyrer, the mismatch explanation, …
   supporting?: string;
