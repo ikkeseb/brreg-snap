@@ -46,6 +46,9 @@ describe('readLookup', () => {
     ['DNB org.nr 984851006 dnb.no@_x.example.com/a', { kind: 'link', url: 'https://dnb.no@_x.example.com/a' }],
     ['example.com%,dnb.no,example.com/a', { kind: 'links', urls: ['https://dnb.no/', 'https://example.com/a'] }],
     [`/dnb.no,${'\u00AD'.repeat(4001)}.example.com/a`, { kind: 'broken' }],
+    ['Org.nr 984851006 www.firma.as', { kind: 'link', url: 'https://www.firma.as/' }],
+    ['Se firma.no/betal da', { kind: 'link', url: 'https://firma.no/betal' }],
+    ['Kontakt support.no@firma.no', { kind: 'link', url: 'https://firma.no/' }],
     ['support.no@firma.no', { kind: 'link', url: 'https://firma.no/' }],
     ['https://dnb.no"@example.com/', { kind: 'link', url: 'https://dnb.no%22@example.com/' }],
     ['ola.nordmann@firma.no', { kind: 'link', url: 'https://firma.no/' }],
@@ -63,7 +66,10 @@ describe('readLookup', () => {
 
 it('reads a paste made to stall it without stalling', () => {
   const start = performance.now();
-  for (const unit of ['@a.no', 'a.no,', 'dnb.no_', '1 ', 'a-a']) readLookup(unit.repeat(30_000));
+  // Words just short of the length that is refused unread.
+  for (const unit of ['@a.no', 'a.no,', 'dnb.no_', '1 ', 'a-a']) {
+    readLookup(`${unit.repeat(3_900 / unit.length)} `.repeat(40));
+  }
   expect(performance.now() - start).toBeLessThan(5_000);
 });
 
@@ -78,6 +84,8 @@ describe('readAddress', () => {
     ['https://роѕten.no/', 'роѕten.no', { kind: 'letters' }],
     ['https://dnb.n\u043E.example.com/', 'example.com', { kind: 'letters' }],
     ['https://dnb.nó.example.com/', 'example.com', { kind: 'letters' }],
+    ['https://dnb.\u0111k.example.com/', 'example.com', { kind: 'letters' }],
+    ['https://dnb.or\u0261.example.com/', 'example.com', { kind: 'letters' }],
   ])('says where %s goes', (url, site, pose) => {
     expect(readAddress(url)).toMatchObject({ site, pose });
   });
@@ -91,8 +99,9 @@ describe('readAddress', () => {
     'https://shop.firma.co.uk/',
     'https://blåbær.no/',
     'https://smørbrød.kafé.no/',
+    'https://kárášjohka.no/',
   ])('leaves the ordinary %s alone', (url) => {
-    expect(readAddress(url)?.pose).toBeUndefined();
+    expect(readAddress(url)!.pose).toBeUndefined();
   });
 });
 

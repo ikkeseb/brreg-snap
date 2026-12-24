@@ -391,7 +391,7 @@ export const WEB_COPY = {
   // Only for a posed domain, and only where it helps: the way there that
   // no link can bend.
   goYourself: (posed: string) => `Skal du til ${posed}, så skriv adressen selv.`,
-  foreignLetters: 'Adressen har uvanlige bokstaver. Den kan ligne på en du kjenner uten å være den.',
+  foreignLetters: 'Adressen har uvanlige tegn. Den kan ligne på en du kjenner uten å være den.',
 
   // Nothing found: what that does and does not say, and the way on
   // (ehandelsloven § 8: a shop must state its org.nr). Never said about

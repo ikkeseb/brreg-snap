@@ -14,8 +14,8 @@ export type Pose =
   | { kind: 'front'; posed: string }
   // Anything before «@», which decides nothing. No ordinary link has it.
   | { kind: 'user'; posed: string }
-  // Letters that pass for others: another alphabet's anywhere in the
-  // host, or an accent that hides a posed ending («dnb.nó.»).
+  // Characters that pass for others: one no ordinary address has,
+  // anywhere in the host, or an accent on a posed ending («dnb.nó.»).
   | { kind: 'letters' };
 
 export interface Address {
@@ -44,12 +44,15 @@ function beforeAt(url: URL): string {
   return text.length > POSED_MAX ? `${text.slice(0, POSED_MAX)}…` : text;
 }
 
-const FOREIGN = /(?!\p{Script=Latin})\p{L}/u;
+// What an ordinary address is written with, accents aside: a–z, the
+// Nordic, Sámi and German letters, and «_» in a subdomain. Open-ended the other
+// way: a list of look-alikes could never be complete.
+const ORDINARY = /^[a-z0-9._æøðþđŧŋß-]*$/;
+const LOOKS: Record<string, string> = { ø: 'o', ð: 'd', đ: 'd', ŧ: 't', ŋ: 'n' };
 
+const noAccents = (text: string): string => text.normalize('NFD').replace(/\p{M}/gu, '');
 // The letters as an eye in a hurry takes them.
-function plain(text: string): string {
-  return text.normalize('NFD').replace(/\p{M}/gu, '').replace(/ø/g, 'o').replace(/ı/g, 'i');
-}
+const plain = (text: string): string => noAccents(text).replace(/[øðđŧŋ]/g, (c) => LOOKS[c] ?? c);
 
 function posedIn(shown: string, site: string): string | undefined {
   const posed = POSED.exec(shown)?.[1];
@@ -70,8 +73,7 @@ function poseOf(url: URL, host: string, domain: string | undefined): Pose | unde
   const posed = posedIn(shown, site);
   if (posed) return { kind: 'front', posed };
 
-  if (FOREIGN.test(shown) || /[^\p{L}\p{N}.-]/u.test(site)) return { kind: 'letters' };
-  if (posedIn(plain(shown), plain(site))) return { kind: 'letters' };
+  if (!ORDINARY.test(noAccents(shown)) || posedIn(plain(shown), plain(site))) return { kind: 'letters' };
   return undefined;
 }
 

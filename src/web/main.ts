@@ -197,7 +197,10 @@ function main(): void {
     resolveTab: async (url, title) => {
       const host = hostOf(url);
       try {
-        return { host, ...(await resolveTabContext(url, title)) };
+        // The host alone decides who stands behind a link: an org.nr in
+        // its path or title is only what its writer put there.
+        const context = host ? await resolveTabContext(`https://${host}/`, title.replace(/\d/g, ' ')) : {};
+        return { host, ...context };
       } catch {
         return { host, degraded: true };
       }
@@ -320,13 +323,13 @@ function main(): void {
   const choose = byId('choose');
   function askWhich(urls: string[]): void {
     goHome();
-    // On the front page's own entry, so Back from one of them is back to
-    // the choice.
-    window.history.replaceState({ choose: urls }, '');
     showChoice(urls);
   }
 
   function showChoice(urls: string[]): void {
+    // On the front page's own entry, so Back from one of them is back to
+    // the choice, every time: the panel wipes the entry when it clears.
+    window.history.replaceState({ choose: urls }, '');
     choose.replaceChildren(el('h2', 'cap', WEB_COPY.whichLink), ...urls.map((url) => linkRow(url)));
     choose.hidden = false;
     live.announce(WEB_COPY.whichLink);

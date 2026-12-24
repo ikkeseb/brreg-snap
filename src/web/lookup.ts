@@ -52,10 +52,11 @@ const LINK_MAX = 4000;
 // address («Hei.Takk»), so there the TLD must be one links really use,
 // or the address must go on with a path.
 const COMMON_TLD =
-  /^(?:no|com|net|org|se|dk|fi|eu|de|uk|io|co|me|app|info|biz|shop|store|online|site|top|xyz|club|link|live|vip|cc|ru|cn|icu|click|cfd|sbs)$/i;
+  /^(?:no|as|com|net|org|se|dk|fi|eu|de|uk|us|nu|io|ai|co|me|tv|ly|tk|pw|app|dev|page|info|biz|shop|store|online|site|website|space|tech|cloud|digital|support|help|email|bank|world|today|life|pro|one|top|xyz|club|link|live|vip|cc|ru|cn|icu|click|cfd|sbs|buzz|fun)$/i;
 const NAMED_ORGNR = /org(?:anisasjons)?\.?\s*(?:nr|nummer|no)/i;
-// «Finn.no AS» is a company's name, not a visit to finn.no.
-const COMPANY_FORM = /\s(?:AS|ASA|ENK|DA|ANS|SA|BA|NUF|KS|SE|AB|A\/S)\.?$/i;
+// «Finn.no AS» is a company's name, not a visit to finn.no. The forms
+// that are words too count in capitals only («er det finn.no da»).
+const COMPANY_FORM = /\s(?:[Aa][Ss][Aa]?|[Aa]\/[Ss]|ENK|enk|ANS|ans|NUF|nuf|DA|SA|BA|KS|SE|AB)\.?$/;
 
 function asUrl(text: string): string | undefined {
   try {
@@ -84,9 +85,9 @@ function linkLength(word: string): number {
 // is a link with a name posed in front, and address.ts says so. Only
 // characters that cannot end the host part come along, and the link must
 // still lead where the domain after the «@» does.
-function withPosed(url: string, before: string, path: string, alone: boolean): string {
+function withPosed(url: string, before: string, path: string): string {
   const user = /([^\s/\\?#@:"'<>«»]+)@$/.exec(before.slice(-200))?.[1];
-  if (!user || !/\.(?:no|com|net|org)$/i.test(user) || (alone && path.length < 2)) return url;
+  if (!user || !/\.(?:no|com|net|org)$/i.test(user) || path.length < 2) return url;
   const posed = asUrl(url.replace('//', `//${encodeURIComponent(user)}@`));
   return posed && new URL(posed).host === new URL(url).host ? posed : url;
 }
@@ -98,7 +99,8 @@ function linksIn(text: string): { urls: string[]; broken: boolean; padded: boole
   let broken = false;
   let padded = false;
   const alone = !/\s/.test(text);
-  const isName = !alone && COMPANY_FORM.test(text) && text.split(/\s+/).length <= 4;
+  const named = text.replace(COMPANY_FORM, '');
+  const isName = named !== text && !/[/?#\\]/.test(named) && text.split(/\s+/).length <= 4;
 
   // The net under all of it: the word as a browser reads it. When that
   // leads to another site than the reading above, both are put to the
@@ -169,13 +171,13 @@ function linksIn(text: string): { urls: string[]; broken: boolean; padded: boole
           }
           continue;
         }
-        if (!alone && !COMMON_TLD.test(tld) && !/^[/\\]/.test(path)) continue;
+        if (!alone && !COMMON_TLD.test(tld) && !/^[/\\]/.test(path) && !/^www\./i.test(host)) continue;
         // The same address again says nothing new, unless it is posed as.
         const posedAs = word[m.index - 1] === '@';
         if (hosts.has(host) && !posedAs) continue;
         hosts.add(host);
         const url = asUrl(`https://${host}${path.replace(TRAILING, '')}`);
-        if (url) urls.push(withPosed(url, word.slice(0, m.index), path, alone));
+        if (url) urls.push(withPosed(url, word.slice(0, m.index), path));
       }
       if (urls.length > before || skipped) addWhole(word);
     }
