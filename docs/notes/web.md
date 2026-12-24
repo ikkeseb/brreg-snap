@@ -1,0 +1,76 @@
+# The web page
+
+`src/web/`, built by `vite.web.config.ts` into `dist-web/`: brreg-snap
+for a phone, where extensions don't run. Paste or share a link, get the
+panel's answer. A static page; every lookup goes from the visitor's
+browser to `data.brreg.no`.
+
+<!-- SECTION: one-panel -->
+## It is the panel
+
+Past the front page the page runs the panel's controller and painter
+(`src/details/`) with its own dependencies (`src/web/main.ts`). A lookup
+plays the part a tab plays in the extension: a url, maybe a title, an id.
+`controller.followTab` resolves it, so load tokens, the picker, «Feil
+bedrift?», «Glem valget» and drill-ins are the panel's, and a change to
+them is a change here. Check both when you change `src/details/`.
+
+`src/web/platform.ts` supplies the `browser.*` the shared modules use,
+which is storage and nothing else. Both areas sit in `localStorage`: a
+phone drops `sessionStorage` with the tab. The cache keeps its own
+expiry (`docs/notes/cache.md`).
+
+What differs from the panel:
+
+- **No figures.** Regnskapsregisteret sends no CORS header
+  (`docs/notes/brreg-api.md` § `cors`), so `loadCompany` is called with
+  `regnskap: false`, nothing is requested, and Økonomi points at the
+  annual report's PDF. The ledger's Regnskap row comes from the Enhet and
+  still says which year is filed. A proxy would give the figures and cost
+  the page its one promise: that no one but the register sees the lookup.
+- **Always dark.** Firefox with `privacy.resistFingerprinting` reports a
+  light preference whatever the user chose, so `src/web/web.css` sets the
+  dark tokens itself. They repeat the dark block in
+  `src/styles/brreg.css`.
+- **Focus.** A phone's field never takes focus by itself: the keyboard
+  would cover the answer.
+
+<!-- SECTION: address -->
+## Reading a paste, and where a link goes
+
+`src/web/lookup.ts` reads what was pasted: a link anywhere in the text
+wins over nine digits beside it (a parcel number), unless the text says
+«Org.nr». `src/web/address.ts` says where the link goes: the registrable
+domain in ink, what stands before it muted, and a warning when that part
+poses as a domain of its own (`brreg.no.example.com`,
+`brreg.no@example.com`) or the domain has letters from another alphabet.
+
+It states what the address says and never judges the site. There is no
+list of good or bad sites, for the reason there is no hostname → orgnr
+table (`AGENTS.md` § No curated data).
+
+<!-- SECTION: address-bar -->
+## The address bar
+
+`/#dnb.no`, `/#984851006`, `/#984851006/okonomi`
+(`src/web/web-history.ts`). The lookup lives in the fragment, which a
+browser does not send, so the host of the page never sees it. A site that
+answered by itself keeps its domain in the address; a company someone
+picked is named by its org.nr, since a picker choice stays on the device.
+
+A new lookup is a new history entry, so the phone's Back leads from a
+result to what was there before it.
+
+<!-- SECTION: install -->
+## Installed, and shared to
+
+The manifest's `share_target` puts a shared link in the query of `/`.
+`src/web/sw.ts` answers every navigation from its own cache, so once the
+page is installed that query never leaves the phone, and `main.ts` moves
+it out of the address bar at once. Android's Chrome is the one that
+offers both the install and the share target; iOS and Firefox have no
+`share_target`, and there the clipboard is the way in.
+
+The worker lists every built file and is stamped at build time
+(`vite.web.config.ts`). Headers, the strict CSP among them, are in
+`public/web/_headers`; `pnpm preview:web` serves `dist-web/` with them.

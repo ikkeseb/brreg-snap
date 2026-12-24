@@ -7,5 +7,9 @@
   "public/icons/icon-16.png": "0e6e3c5000f2922c2152089cd0c04aa70ed7fc4ec18e75f4e47ab9b0cff3e4c4",
   "public/icons/icon-32.png": "199d8d3cbf58ca86c864802e32bdf60ae6fe00bf19839da0ccca447885da710b",
   "public/icons/icon-48.png": "8c458ae93804c21733f9d828efa83519ac241ebe3a5ef666f5e3f6d6560ba7d2",
+  "public/web/icons/apple-touch-icon.png": "0d7b0582194773ba465373bb7e07171f7d78159da2bb0485d5eb637a39709ecb",
+  "public/web/icons/icon-192.png": "c60261d289b82c43aade43190bd81af4c129059e800ca75670f7cb759d4feaca",
+  "public/web/icons/icon-512.png": "a67b701b9e84e0109cb3a726fbf8d03e75f5e262909ee672d5a35b2a108491b0",
+  "public/web/icons/icon-maskable-512.png": "66360ec922808a42ba753bcccdd2627b6b1601693be1d2dfd9307379b5de8df0",
   "src/lib/view/mark-data.ts": "a1ba7dcd64055dc100c3edaddfcf18229c212af283f2a2471d482cd56462cb3e"
 }

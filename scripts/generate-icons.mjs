@@ -1,7 +1,8 @@
 // Renders every shipped brand file from the masters in assets/brand/.
-// One command, three kinds of output, two of them outside public/icons/:
+// One command, four kinds of output:
 //
 //   public/icons/icon-<size>.png   the manifests' icons (ICONS below)
+//   public/web/icons/*.png         the web page's icons (WEB_ICONS below)
 //   src/lib/view/mark-data.ts      the in-UI mark's paths (UI_MARK below)
 //   assets/brand/icons.lock.json   sha256 of every master read and every
 //                                  file above (tests/brand.test.ts)
@@ -12,16 +13,15 @@
 // it: 16, 32 and 128 from their own drawing, 48 from mark.svg scaled
 // down (off its grid). Playwright's
 // Chromium rasterises (already the smoke's browser, so no image library
-// enters the toolchain): one page per size at 1 CSS px per pixel, on a
-// transparent ground. Once: `pnpm exec playwright install chromium`.
+// enters the toolchain): one page per icon at 1 CSS px per pixel, on a
+// transparent ground unless the icon has a tile. Once: `pnpm exec playwright install chromium`.
 
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { dirname, resolve } from 'node:path';
 
 const ROOT = resolve(import.meta.dirname, '..');
 export const BRAND_DIR = resolve(ROOT, 'assets', 'brand');
-const ICON_DIR = resolve(ROOT, 'public', 'icons');
 export const MARK_MODULE = resolve(ROOT, 'src', 'lib', 'view', 'mark-data.ts');
 export const LOCK_FILE = 'assets/brand/icons.lock.json';
 
@@ -36,6 +36,24 @@ export const ICONS = {
   48: 'mark.svg',
   128: 'mark-128.svg',
 };
+
+/**
+ * The web page's icons (public/web/): the mark on a dark tile, so its
+ * contrast does not depend on the wallpaper. `art` is the width of the
+ * master's canvas as a share of the icon, `radius` the tile's corner as a
+ * share of it. The maskable and apple icons are square: the phone cuts
+ * them. At 0.72 the whole mark stays inside the circle of 80 % of the
+ * width that a maskable icon is guaranteed to keep.
+ * @type {{ path: string, size: number, art: number, radius: number }[]}
+ */
+export const WEB_ICONS = [
+  { path: 'icons/icon-192.png', size: 192, art: 0.84, radius: 0.22 },
+  { path: 'icons/icon-512.png', size: 512, art: 0.84, radius: 0.22 },
+  { path: 'icons/icon-maskable-512.png', size: 512, art: 0.72, radius: 0 },
+  { path: 'icons/apple-touch-icon.png', size: 180, art: 0.8, radius: 0 },
+];
+export const WEB_ICON_SOURCE = 'mark.svg';
+const WEB_ICON_GROUND = '#0F1012';
 
 /**
  * The in-UI mark: one drawing per pixel density. `scale` is master units
@@ -69,10 +87,11 @@ export const readMaster = (file) => readFileSync(resolve(BRAND_DIR, file), 'utf8
  * @returns {string[]}
  */
 export function lockedPaths() {
-  const masters = new Set([...Object.values(ICONS), ...UI_MARK.map((m) => m.source)]);
+  const masters = new Set([...Object.values(ICONS), WEB_ICON_SOURCE, ...UI_MARK.map((m) => m.source)]);
   return [
     ...[...masters].map((file) => `assets/brand/${file}`),
     ...Object.keys(ICONS).map((size) => `public/${iconPath(Number(size))}`),
+    ...WEB_ICONS.map((icon) => `public/web/${icon.path}`),
     'src/lib/view/mark-data.ts',
   ].sort();
 }
@@ -108,18 +127,36 @@ async function main() {
   }
   const browser = await chromium.launch();
   try {
-    mkdirSync(ICON_DIR, { recursive: true });
-    for (const [size, file] of Object.entries(ICONS)) {
-      const px = Number(size);
+    /**
+     * @param {string} path repo-relative output
+     * @param {string} file master
+     * @param {number} px
+     * @param {string} [body] what to draw, when not the bare master
+     */
+    const render = async (path, file, px, body = sized(readMaster(file), px)) => {
       const page = await browser.newPage({ viewport: { width: px, height: px }, deviceScaleFactor: 1 });
       await page.setContent(
-        `<!doctype html><style>html,body{margin:0;background:transparent}svg{display:block}</style>${sized(readMaster(file), px)}`,
+        `<!doctype html><style>html,body{margin:0;background:transparent}svg{display:block}</style>${body}`,
       );
       const png = await page.screenshot({ omitBackground: true, clip: { x: 0, y: 0, width: px, height: px } });
       await page.close();
-      const out = resolve(ROOT, 'public', iconPath(px));
+      const out = resolve(ROOT, path);
+      mkdirSync(dirname(out), { recursive: true });
       writeFileSync(out, png);
-      console.log(`${file} → public/${iconPath(px)} (${png.length} bytes)`);
+      console.log(`${file} → ${path} (${png.length} bytes)`);
+    };
+    for (const [size, file] of Object.entries(ICONS)) {
+      await render(`public/${iconPath(Number(size))}`, file, Number(size));
+    }
+    for (const { path, size, art, radius } of WEB_ICONS) {
+      const tile = `width:${size}px;height:${size}px;border-radius:${size * radius}px;background:${WEB_ICON_GROUND}`;
+      const mark = sized(readMaster(WEB_ICON_SOURCE), size * art);
+      await render(
+        `public/web/${path}`,
+        WEB_ICON_SOURCE,
+        size,
+        `<div style="${tile};display:grid;place-items:center">${mark}</div>`,
+      );
     }
 
     // The UI mark: each drawing cropped to its ink, rounded out to whole

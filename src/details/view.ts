@@ -99,7 +99,8 @@ export interface PanelPainter {
   // (koblingInPlay), so nothing jumps when the data lands. `nav` is
   // the side the result comes in from; a load that is no move along the
   // history (a sync, a pick, «Oppdater») has none.
-  loading(orgnr: string, opts: { kobling: boolean; nav?: PanelNav }): void;
+  // No orgnr yet: a site is still being resolved (the web page).
+  loading(orgnr: string | undefined, opts: { kobling: boolean; nav?: PanelNav }): void;
   result(paint: ResultPaint): void;
   provenance(paint: ProvenancePaint): void;
   // The candidates for `host`. The painter's picker persists the

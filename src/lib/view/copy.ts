@@ -218,6 +218,8 @@ export const COPY = {
   // longer one breaks the 600 px cap (ui.md § popup-budget).
   regnskapNoAccessShort: 'Mangler tilgang til regnskapstallene.',
   grantAccess: 'Gi tilgang',
+  // The web page: the figures' endpoint answers extensions only.
+  regnskapNotAsked: 'Registeret lar ikke nettsider hente tallene. De står i årsregnskapet under.',
   regnskapNone: 'Ingen årsregnskap er registrert.',
   regnskapNoFigures: 'Regnskap registrert, men uten utdrag.',
   specialAccounts:
@@ -365,6 +367,46 @@ export const COPY = {
     source: 'Kildekode på GitHub',
     sourceUrl: 'https://github.com/ikkeseb/brreg-snap',
   },
+} as const;
+
+// The web page's own words (src/web/). A separate export, so none of it
+// ships in the extension.
+export const WEB_COPY = {
+  title: 'Hvem står bak? · brreg-snap',
+  titleFor: (name: string) => `${name} · brreg-snap`,
+  head: 'Hvem står bak?',
+  lead: 'Lim inn en lenke, eller hele meldingen den kom i.',
+  field: 'Lenke, navn eller org.nr',
+  paste: 'Lim inn',
+  go: 'Slå opp',
+  pasteEmpty: 'Utklippstavlen er tom.',
+  pasteRefused: 'Nettleseren ga ikke tilgang. Hold inne i feltet og lim inn der.',
+  home: 'Nytt oppslag',
+  share: 'Del svaret',
+  linkCopied: 'Lenken er kopiert',
+  examples: 'Prøv',
+  exampleReal: 'en vanlig adresse',
+  exampleDisguised: 'en adresse som later som',
+  resolving: (site: string) => `Slår opp ${site} …`,
+
+  // The address, read out
+  goesTo: 'Lenken går til',
+  posesInFront: (posed: string, site: string) => `Den begynner med ${posed}, men det er ${site} du kommer til.`,
+  posesAsUser: (posed: string, site: string) => `Det står ${posed} foran @, men det er ${site} du kommer til.`,
+  foreignLetters: 'Adressen har bokstaver fra et annet alfabet. Den kan ligne på en du kjenner uten å være den.',
+
+  // Nothing found: what that does and does not say, and the way on
+  // (ehandelsloven § 8: a shop must state its org.nr).
+  noMatchMeans: 'Det sier ikke om siden er ekte eller falsk.',
+  noMatchNext: 'Norske nettbutikker skal oppgi org.nr. Se nederst på siden, kopier det og lim det inn her.',
+
+  install: 'Legg til på hjemskjermen',
+  installWhy: 'Da kan du dele en lenke rett hit fra andre apper.',
+  privacy: 'Oppslagene går rett til Brønnøysundregistrene. Ingen konto, ingen sporing.',
+  desktop: 'På PC finnes brreg-snap som utvidelse for',
+  firefoxUrl: 'https://addons.mozilla.org/firefox/addon/brreg-snap/',
+  chromeUrl: 'https://chromewebstore.google.com/detail/brreg-snap/mccggmiialopdaaokhakeijmbafhdmli',
+  source: 'Kildekode',
 } as const;
 
 // «Rapporter feil treff»: a mailto link the user clicks, prefilled with

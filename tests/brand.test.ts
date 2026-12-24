@@ -10,11 +10,13 @@ import {
   readMaster,
   sha256,
   UI_MARK,
+  WEB_ICON_SOURCE,
+  WEB_ICONS,
 } from '../scripts/generate-icons.mjs';
 import { MARK } from '../src/lib/view/mark-data.js';
 
 // The brand pipeline (assets/brand/README.md): `pnpm icons` renders
-// public/icons/ and src/lib/view/mark-data.ts from the masters and
+// public/icons/, public/web/icons/ and src/lib/view/mark-data.ts from the masters and
 // records the sha256 of every master and output in icons.lock.json.
 // These check that the manifests reference only icons the generator
 // writes, and that every master and output is byte-for-byte the file
@@ -62,6 +64,17 @@ describe.each(['firefox', 'chrome'] as const)('manifest.%s icons', (target) => {
   });
 });
 
+describe('manifest.webmanifest icons', () => {
+  it('every icon it references is one the generator writes, at that size', () => {
+    const { icons } = JSON.parse(readFileSync('public/web/manifest.webmanifest', 'utf8')) as {
+      icons: { src: string; sizes: string }[];
+    };
+    const written = new Map(WEB_ICONS.map((icon) => [`/${icon.path}`, `${icon.size}x${icon.size}`]));
+    expect(icons.length).toBeGreaterThan(0);
+    for (const { src, sizes } of icons) expect(written.get(src), src).toBe(sizes);
+  });
+});
+
 describe('generated files', () => {
   it(`every master and output matches ${LOCK_FILE} (else run pnpm icons)`, () => {
     const lock = JSON.parse(readFileSync(LOCK_FILE, 'utf8')) as Record<string, string>;
@@ -74,8 +87,12 @@ describe('generated files', () => {
     expect(pngSize(`public/${iconPath(size)}`)).toEqual([size, size]);
   });
 
+  it.each(WEB_ICONS)('public/web/$path exists at its size', ({ path, size }) => {
+    expect(pngSize(`public/web/${path}`)).toEqual([size, size]);
+  });
+
   it('every master the generator reads is committed and fill-only', () => {
-    for (const file of new Set([...Object.values(ICONS), ...UI_MARK.map((m) => m.source)])) {
+    for (const file of new Set([...Object.values(ICONS), WEB_ICON_SOURCE, ...UI_MARK.map((m) => m.source)])) {
       expect(existsSync(`assets/brand/${file}`), file).toBe(true);
       const svg = readMaster(file);
       expect(pathData(svg).length, file).toBeGreaterThan(0);

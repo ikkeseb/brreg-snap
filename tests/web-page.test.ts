@@ -1,0 +1,119 @@
+// The web page's own logic (src/web/): what a paste is read as, where a
+// link is said to go, and the address bar. Everything past that is the
+// panel, tested as the panel.
+import { describe, expect, it } from 'vitest';
+
+import { createPanelHistory } from '../src/details/history.js';
+import { readAddress } from '../src/web/address.js';
+import { readLookup } from '../src/web/lookup.js';
+import { createWebHistory, parseFragment } from '../src/web/web-history.js';
+
+describe('readLookup', () => {
+  it.each([
+    // A whole text message: the link in it, never its parcel number.
+    [
+      'Hei! Pakken din 923609016 venter. Betal her: https://posten.no.spor.example.com/betal?id=9. Hilsen Posten',
+      { kind: 'link', url: 'https://posten.no.spor.example.com/betal?id=9' },
+    ],
+    ['Se dnb.no/kampanje, gjelder ut uka', { kind: 'link', url: 'https://dnb.no/kampanje' }],
+    ['www.komplett.no', { kind: 'link', url: 'https://www.komplett.no/' }],
+    ['kundeservice@firma.no', { kind: 'link', url: 'https://firma.no/' }],
+    ['blåbær.no', { kind: 'link', url: 'https://xn--blbr-roah.no/' }],
+    // A footer names its org.nr, whatever else it holds.
+    ['Firma AS · Org.nr. 923 609 016 · www.firma.no', { kind: 'orgnr', orgnr: '923609016' }],
+    ['923 609 016', { kind: 'orgnr', orgnr: '923609016' }],
+    // Names, with and without a dot in them.
+    ['Finn.no AS', { kind: 'name', query: 'Finn.no AS' }],
+    ['Rema 1000', { kind: 'name', query: 'Rema 1000' }],
+    ['Takk for sist.Hilsen Kari', { kind: 'name', query: 'Takk for sist.Hilsen Kari' }],
+    ['  ', { kind: 'none' }],
+  ])('%s', (text, want) => {
+    expect(readLookup(text)).toEqual(want);
+  });
+});
+
+describe('readAddress', () => {
+  it.each([
+    ['https://posten.no.spor.example.com/x', 'example.com', { kind: 'front', posed: 'posten.no' }],
+    ['https://posten.no-spor.com/', 'no-spor.com', { kind: 'front', posed: 'posten.no' }],
+    ['https://posten.no@example.com/', 'example.com', { kind: 'user', posed: 'posten.no' }],
+    // Cyrillic letters that look Latin.
+    ['https://роѕten.no/', 'роѕten.no', { kind: 'letters' }],
+  ])('says where %s goes', (url, site, pose) => {
+    expect(readAddress(url)).toMatchObject({ site, pose });
+  });
+
+  it.each([
+    'https://www.dnb.no/',
+    'https://nettbank.dnb.no/',
+    'https://api.v2.firma.no/',
+    'https://www.firma.com.au/',
+    'https://shop.firma.co.uk/',
+    'https://blåbær.no/',
+  ])('leaves the ordinary %s alone', (url) => {
+    expect(readAddress(url)?.pose).toBeUndefined();
+  });
+});
+
+// Enough of a window for the address bar: entries, a cursor, a hash.
+function fakeWindow() {
+  const entries: Array<{ state: unknown; url: string }> = [{ state: null, url: '/' }];
+  let at = 0;
+  const put = (state: unknown, url: string): { state: unknown; url: string } => ({
+    state,
+    url: url.startsWith('#') ? `/${url}` : url,
+  });
+  return {
+    entries,
+    location: {
+      origin: 'https://x.test',
+      pathname: '/',
+      get hash() {
+        return entries[at]!.url.slice(1);
+      },
+    },
+    history: {
+      get state() {
+        return entries[at]!.state;
+      },
+      pushState(state: unknown, _: string, url: string) {
+        entries.splice(at + 1);
+        entries.push(put(state, url));
+        at += 1;
+      },
+      replaceState(state: unknown, _: string, url: string) {
+        entries[at] = put(state, url);
+      },
+      back() {
+        at -= 1;
+      },
+    },
+  };
+}
+
+describe('the address bar', () => {
+  it('names a site by its domain and a company by its org.nr, and Back leads home', () => {
+    const win = fakeWindow();
+    const web = createWebHistory(win as unknown as Window);
+    const panel = createPanelHistory(web.window);
+
+    web.begin('www.dnb.no');
+    panel.setOrgnr('984851006', 'host-auto', 'www.dnb.no', { push: false, tabId: 1 });
+    panel.setTab('okonomi');
+    web.begin(undefined);
+    panel.setOrgnr('923609016', 'manual', undefined, { push: false, tabId: undefined });
+
+    // Only ever a fragment: a query would reach the host.
+    expect(win.entries.map((e) => e.url)).toEqual(['/', '/#dnb.no/okonomi', '/#923609016/okonomi']);
+    win.history.back();
+    expect(panel.current()).toMatchObject({ orgnr: '984851006', host: 'www.dnb.no' });
+    expect(panel.orgnrFromUrl()).toBe('984851006');
+  });
+
+  it('reads what someone else sent', () => {
+    expect(parseFragment('#dnb.no/personer')).toEqual({ host: 'dnb.no', tab: 'personer' });
+    expect(parseFragment('#923609016')).toEqual({ orgnr: '923609016' });
+    expect(parseFragment('#bl%C3%A5b%C3%A6r.no')).toEqual({ host: 'xn--blbr-roah.no' });
+    expect(parseFragment('#ikke noe')).toEqual({});
+  });
+});
