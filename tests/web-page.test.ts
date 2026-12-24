@@ -76,6 +76,8 @@ describe('readAddress', () => {
     ['https://Posten%@example.com/', 'example.com', { kind: 'user' }],
     // Cyrillic letters that look Latin.
     ['https://роѕten.no/', 'роѕten.no', { kind: 'letters' }],
+    ['https://dnb.n\u043E.example.com/', 'example.com', { kind: 'letters' }],
+    ['https://dnb.nó.example.com/', 'example.com', { kind: 'letters' }],
   ])('says where %s goes', (url, site, pose) => {
     expect(readAddress(url)).toMatchObject({ site, pose });
   });
@@ -88,6 +90,7 @@ describe('readAddress', () => {
     'https://shop.firma.com.au/',
     'https://shop.firma.co.uk/',
     'https://blåbær.no/',
+    'https://smørbrød.kafé.no/',
   ])('leaves the ordinary %s alone', (url) => {
     expect(readAddress(url)?.pose).toBeUndefined();
   });

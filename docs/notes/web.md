@@ -54,8 +54,9 @@ another domain, bare and wrapped in a message, before you trust it.
 `src/web/address.ts` says where the link goes: the registrable domain in
 ink, what stands before it muted, and a warning when that part poses as a
 domain of its own (`brreg.no.example.com`), when anything stands before
-an «@» (`brreg.no@example.com`), or when the domain has letters from
-another alphabet.
+an «@» (`brreg.no@example.com`), or when letters pass for others: another
+alphabet's anywhere in the host, or an accent in a posed ending
+(`brreg.nó.example.com`).
 
 When nothing is found, the page says what that does and does not mean,
 and that a shop must state its org.nr. Under a posed address it says

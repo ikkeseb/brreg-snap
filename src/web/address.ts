@@ -14,7 +14,8 @@ export type Pose =
   | { kind: 'front'; posed: string }
   // Anything before «@», which decides nothing. No ordinary link has it.
   | { kind: 'user'; posed: string }
-  // Letters from another alphabet in the domain itself.
+  // Letters that pass for others: another alphabet's anywhere in the
+  // host, or an accent that hides a posed ending («dnb.nó.»).
   | { kind: 'letters' };
 
 export interface Address {
@@ -43,22 +44,34 @@ function beforeAt(url: URL): string {
   return text.length > POSED_MAX ? `${text.slice(0, POSED_MAX)}…` : text;
 }
 
+const FOREIGN = /(?!\p{Script=Latin})\p{L}/u;
+
+// The letters as an eye in a hurry takes them.
+function plain(text: string): string {
+  return text.normalize('NFD').replace(/\p{M}/gu, '').replace(/ø/g, 'o').replace(/ı/g, 'i');
+}
+
+function posedIn(shown: string, site: string): string | undefined {
+  const posed = POSED.exec(shown)?.[1];
+  if (!posed) return undefined;
+  // «posten.no-spor.com» reaches into the real domain (no-spor.com) and
+  // still poses. «shop.firma.com.au» holds the whole name of its real
+  // domain (firma.com.au), and is only a subdomain.
+  return shown.slice(shown.length - site.length, posed.length).includes('.') ? undefined : posed;
+}
+
 function poseOf(url: URL, host: string, domain: string | undefined): Pose | undefined {
   const user = beforeAt(url);
   if (user) return { kind: 'user', posed: user };
 
   if (!domain) return undefined;
   const shown = displayDomain(host.replace(/^www\./, ''));
-  const posed = POSED.exec(shown)?.[1];
-  if (posed) {
-    // «posten.no-spor.com» reaches into the real domain (no-spor.com) and
-    // still poses. «shop.firma.com.au» holds the whole name of its real
-    // domain (firma.com.au), and is only a subdomain.
-    const start = shown.length - displayDomain(domain).length;
-    if (!shown.slice(start, posed.length).includes('.')) return { kind: 'front', posed };
-  }
+  const site = displayDomain(domain);
+  const posed = posedIn(shown, site);
+  if (posed) return { kind: 'front', posed };
 
-  if (/[^\p{Script=Latin}\p{N}.-]/u.test(displayDomain(domain))) return { kind: 'letters' };
+  if (FOREIGN.test(shown) || /[^\p{L}\p{N}.-]/u.test(site)) return { kind: 'letters' };
+  if (posedIn(plain(shown), plain(site))) return { kind: 'letters' };
   return undefined;
 }
 
