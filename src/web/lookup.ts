@@ -29,15 +29,19 @@ const TRAILING = /[.,;:!?)\]}'’”*_<>"«»]+$/;
 // keep the pattern from walking a long word twice.
 const LABEL = '[\\p{L}\\p{N}](?:[\\p{L}\\p{N}\\p{M}-]{0,61}[\\p{L}\\p{N}\\p{M}])?';
 const BARE = new RegExp(
-  `(?<![\\p{L}\\p{N}\\p{M}._%-])((?:${LABEL}\\.){1,40}(\\p{L}[\\p{L}\\p{N}\\p{M}-]{0,61}[\\p{L}\\p{M}]))(?::\\d+)?((?:[/?#][^\\s<>"«»]*)?)`,
+  `(?<![\\p{L}\\p{N}\\p{M}._%-])((?:${LABEL}\\.){1,40}(\\p{L}[\\p{L}\\p{N}\\p{M}-]{0,61}[\\p{L}\\p{M}]))(?::\\d+)?((?:[/?#\\\\][^\\s<>"«»]*)?)`,
   'gu',
 );
 // What ends a bare host in running text. Anything not named here is read
 // on, as a browser would: a closed list of the characters that hide the
 // rest of a host could never be complete.
 const PAUSE = `[,;:!?()\\[\\]{}'"’”“„*<>«»|…/#\\\\]`;
-const GOES_ON = `[!'()*]+\\.${LABEL}\\.`;
-const HOST_ENDS = new RegExp(`^(?!${GOES_ON})(?:$|${PAUSE}|\\.+(?:$|${PAUSE})|\\p{Extended_Pictographic}[^.]*$)`, 'u');
+const HOST_ENDS = new RegExp(`^(?:$|${PAUSE}|\\.+(?:$|${PAUSE})|\\p{Extended_Pictographic})`, 'u');
+// … and no pause ends it when a domain hangs loose after it, one that
+// starts with a full stop («dnb.no!.example.com») or an escape: no word
+// of its own, so it is still the same host.
+const DOT = '[.\\u3002\\uFF0E\\uFF61]';
+const LOOSE = new RegExp(`%|(?<![\\p{L}\\p{N}\\p{M}])${DOT}+${LABEL}${DOT}`, 'gu');
 // Inside running text a missing space after a full stop looks like an
 // address («Hei.Takk»), so there the TLD must be one links really use,
 // or the address must go on with a path.
@@ -98,12 +102,13 @@ function linksIn(text: string): { urls: string[]; broken: boolean } {
       const hosts = new Set<string>();
       let stop = -1;
       let lastAt = -1;
+      let loose = -1;
       for (let m = BARE.exec(word); m; m = BARE.exec(word)) {
         const [, host = '', tld = '', path = ''] = m;
         const end = BARE.lastIndex;
         const hostEnd = m.index + host.length;
         if (stop < hostEnd) {
-          const slash = word.slice(hostEnd).search(/[/?#]/);
+          const slash = word.slice(hostEnd).search(/[/?#\\]/);
           stop = slash < 0 ? word.length : hostEnd + slash;
           lastAt = word.lastIndexOf('@', stop);
         }
@@ -113,7 +118,11 @@ function linksIn(text: string): { urls: string[]; broken: boolean } {
         }
         // «dnb.no。example.com», «dnb.no%2eexample.com»: the pattern stops,
         // the host does not.
-        if (!path && !HOST_ENDS.test(word.slice(end))) {
+        if (loose < hostEnd) {
+          LOOSE.lastIndex = hostEnd;
+          loose = LOOSE.exec(word)?.index ?? Infinity;
+        }
+        if (!path && (loose < stop || !HOST_ENDS.test(word.slice(end)))) {
           const rest = `https://${word.slice(m.index)}`;
           const used = linkLength(rest);
           const whole = asUrl(rest.slice(0, used).replace(TRAILING, ''));
@@ -122,7 +131,7 @@ function linksIn(text: string): { urls: string[]; broken: boolean } {
           BARE.lastIndex = Math.max(end, m.index + used - 'https://'.length);
           continue;
         }
-        if (!alone && !COMMON_TLD.test(tld) && !path.startsWith('/')) continue;
+        if (!alone && !COMMON_TLD.test(tld) && !/^[/\\]/.test(path)) continue;
         // The same address again says nothing new, unless it is posed as.
         const posedAs = word[m.index - 1] === '@';
         if (hosts.has(host) && !posedAs) continue;
