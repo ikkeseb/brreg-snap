@@ -41,6 +41,7 @@ describe('readLookup', () => {
     ['DNB org.nr 984851006 https://dnb.no%40example.com', { kind: 'broken' }],
     ['example.com\\@dnb.no', { kind: 'link', url: 'https://example.com/@dnb.no' }],
     ['dnb.no,-.example.com', { kind: 'link', url: 'https://dnb.no,-.example.com/' }],
+    ['dnb.no👍-x.example.com', { kind: 'links', urls: ['https://dnb.no/', 'https://dnb.xn--no-x-ri63c.example.com/'] }],
     ['support.no@firma.no', { kind: 'link', url: 'https://firma.no/' }],
     ['https://dnb.no"@example.com/', { kind: 'link', url: 'https://dnb.no%22@example.com/' }],
     ['ola.nordmann@firma.no', { kind: 'link', url: 'https://firma.no/' }],

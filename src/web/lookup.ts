@@ -42,6 +42,8 @@ const HOST_ENDS = new RegExp(`^(?:$|${PAUSE}|\\.+(?:$|${PAUSE})|\\p{Extended_Pic
 // of its own, so it is still the same host.
 const DOT = '[.\\u3002\\uFF0E\\uFF61]';
 const LOOSE = new RegExp(`%|(?<![\\p{L}\\p{N}\\p{M}])${DOT}+${LABEL}${DOT}`, 'gu');
+const BARE_START = new RegExp(BARE.source, 'u');
+const PLAIN_SITE = new RegExp(`^${LABEL}(?:\\.${LABEL})+$`, 'u');
 // Inside running text a missing space after a full stop looks like an
 // address («Hei.Takk»), so there the TLD must be one links really use,
 // or the address must go on with a path.
@@ -93,6 +95,18 @@ function linksIn(text: string): { urls: string[]; broken: boolean } {
   const alone = !/\s/.test(text);
   const isName = !alone && COMPANY_FORM.test(text) && text.split(/\s+/).length <= 4;
 
+  // The net under all of it: the word as a browser reads it. When that
+  // leads to another site than the reading above, both are put to the
+  // user, whatever character it was that parted them.
+  const addWhole = (word: string): void => {
+    const from = word.search(BARE_START);
+    if (from < 0) return;
+    const rest = `https://${word.slice(from)}`;
+    const url = asUrl(rest.slice(0, linkLength(rest)).replace(TRAILING, ''));
+    const site = url && readAddress(url)?.site;
+    if (url && site && PLAIN_SITE.test(site)) urls.push(url);
+  };
+
   const addBare = (piece: string): void => {
     if (isName) return;
     for (const word of piece.split(/\s+/)) {
@@ -127,7 +141,12 @@ function linksIn(text: string): { urls: string[]; broken: boolean } {
           const used = linkLength(rest);
           const whole = asUrl(rest.slice(0, used).replace(TRAILING, ''));
           if (whole) urls.push(whole);
-          else broken = true;
+          else {
+            broken = true;
+            // The word is no link as a whole, but its start may be one.
+            const start = HOST_ENDS.test(word.slice(end)) ? asUrl(`https://${host}`) : undefined;
+            if (start) urls.push(start);
+          }
           BARE.lastIndex = Math.max(end, m.index + used - 'https://'.length);
           continue;
         }
@@ -139,6 +158,7 @@ function linksIn(text: string): { urls: string[]; broken: boolean } {
         const url = asUrl(`https://${host}${path.replace(TRAILING, '')}`);
         if (url) urls.push(withPosed(url, word.slice(0, m.index), path, alone));
       }
+      addWhole(word);
     }
   };
 
