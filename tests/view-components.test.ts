@@ -300,13 +300,13 @@ describe('identity', () => {
 
 describe('answer', () => {
   it('ok: a quiet band with a seal, labelled by its heading, no alert', () => {
-    const { section, heading } = buildAnswer({ tone: 'ok', headline: 'Ingen varsler i registeret', actions: [] });
+    const { section, heading } = buildAnswer({ tone: 'ok', headline: 'Ingen varsler om selskapet', actions: [] });
     expect(section.className).toBe('answer answer--ok');
     expect(section.getAttribute('role')).toBeNull();
     expect(section.getAttribute('aria-labelledby')).toBe(heading.id);
     expect(section.querySelector('.answer__seal use')?.getAttribute('href')).toBe('#g-ok');
     expect(heading.tagName).toBe('H2');
-    expect(heading.textContent).toBe('Ingen varsler i registeret');
+    expect(heading.textContent).toBe('Ingen varsler om selskapet');
     expect(section.querySelector('.answer__support')).toBeNull();
   });
 

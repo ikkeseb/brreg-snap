@@ -100,7 +100,7 @@ describe('sections', () => {
     // The real components, with the fictional companies from the brief.
     expect(text('.ident__name')).toEqual(['NORDVIK ENERGI ASA', 'SOLBAKKEN NETTHANDEL AS']);
     expect(text('.ident__line b')).toEqual(['912 345 678', '917 482 551']);
-    expect(text('.answer__head')).toEqual(['Ingen varsler i registeret', 'Konkurs siden 26. aug. 2026']);
+    expect(text('.answer__head')).toEqual(['Ingen varsler om selskapet', 'Konkurs siden 26. aug. 2026']);
     expect(document.querySelector('.answer--danger .answer__support')?.textContent).toBe(
       'Bostyrer: Adv. Kari Nordmann',
     );

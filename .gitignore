@@ -2,6 +2,7 @@ node_modules/
 dist/
 dist-firefox/
 dist-chrome/
+dist-web/
 web-ext-artifacts/
 .web-ext/
 

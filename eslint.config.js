@@ -139,6 +139,7 @@ export default defineConfig(
       'dist/',
       'dist-firefox/',
       'dist-chrome/',
+      'dist-web/',
       'web-ext-artifacts/',
       'node_modules/',
       'coverage/',
@@ -168,7 +169,7 @@ export default defineConfig(
   // Root config files live in tsconfig.node.json, which the project
   // service can't discover (it only finds files named tsconfig.json).
   {
-    files: ['vite.config.ts', 'vitest.config.ts', 'vitest.live.config.ts', 'playwright.config.ts'],
+    files: ['vite.config.ts', 'vite.web.config.ts', 'vitest.config.ts', 'vitest.live.config.ts', 'playwright.config.ts'],
     languageOptions: {
       parserOptions: {
         projectService: false,

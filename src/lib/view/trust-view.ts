@@ -19,7 +19,7 @@ import { konsernLine, type Konsern } from '../konsern.js';
 import { keyFigures, latestRegnskap, regnskapGap } from '../regnskap.js';
 import { isHostDerived, type ResolutionMethod } from '../resolution-method.js';
 import { findRoleHolder } from '../roller.js';
-import { deriveAnswer, MISMATCH_HEADLINE, MISMATCH_PARTS } from '../trust/answer.js';
+import { deriveAnswer, MISMATCH_HEADLINE, MISMATCH_PARTS, SITE_NOT_JUDGED } from '../trust/answer.js';
 import { deriveEndringer } from '../trust/endringer.js';
 import { deriveKobling, displayDomain } from '../trust/kobling.js';
 import { deriveMerknader } from '../trust/merknader.js';
@@ -542,6 +542,9 @@ export function buildTrustView(input: TrustViewInput): TrustView {
     actions: answerActions,
   };
   if (shownAnswer.supporting) answerView.supporting = shownAnswer.supporting;
+  // Picked by hand there is no kobling, but the site is still on screen,
+  // right above the seal.
+  else if (shownAnswer.tone === 'ok' && host) answerView.supporting = SITE_NOT_JUDGED;
   if (shownAnswer.tone === 'danger') answerView.stamp = stampOf(shownAnswer.headline);
   if (surface === 'popup' && NOTE_TONES.has(shownAnswer.tone)) {
     const blocked = company.noHostAccess === true;

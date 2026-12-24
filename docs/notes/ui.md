@@ -16,9 +16,11 @@ view is a calm registry extract (paper, ink, hairlines), and it
 escalates only with the answer's tone:
 
 - **ok** — not a band: a 1 px divider in `--rule-ink`, no tint, the
-  green seal, «Ingen varsler i registeret», no supporting line. Colour
-  as a field (a tint, a tone rule) is reserved for warn and danger, so
-  on a normal company the only green is the seal.
+  green seal, «Ingen varsler om selskapet», and with a site on screen the
+  one line that keeps the seal from being read as a verdict on it:
+  «Registeret vurderer ikke nettstedet.» (`docs/notes/trust.md`
+  § answer-priority). Colour as a field (a tint, a tone rule) is reserved
+  for warn and danger, so on a normal company the only green is the seal.
 - **warn** — a firmer band: 4 px rule, 12 % tint, headline at 800, an
   optional supporting line, and the way out INSIDE the band as a
   hairline button in the tone («Feil bedrift? Velg en annen»).
@@ -268,6 +270,11 @@ its money; the panel's longer sentence there measured 603 with all
 three shed classes, which is why the popup has a one-line version. A verdict gets no
 line, because konkurs (586) or the spoof (581) plus a line would sit
 too close to the cap for a longer name.
+
+The ok answer's line about the site (§ loudness) is paid for with the air
+around the answer in the popup, 22 px of it, so the regnskap row keeps
+its money: re-measured 2026-12-24, dnb 581, equinor, tomra, tine, nortura
+and rema 599, nothing shed.
 
 The design rules below keep the common states under the cap. Names,
 leaders and parent companies are as long as the registry has them, so

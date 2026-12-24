@@ -188,7 +188,7 @@ describe('result: the dossier', () => {
     expect(q('h1.ident__name')?.textContent).toBe('EQUINOR ASA');
     expect(q('.ident__row .ident__flags')?.textContent).toBe('MVA-registrert · Foretaksregisteret');
     expect(q('.ident__row .text-btn')?.textContent).toBe('Kopier sammendrag');
-    expect(q('.answer--ok h2')?.textContent).toBe('Ingen varsler i registeret');
+    expect(q('.answer--ok h2')?.textContent).toBe('Ingen varsler om selskapet');
     expect(qa('.ledger-row').map((r) => r.dataset.key)).toEqual(['kobling', 'status', 'alder', 'ansatte', 'regnskap']);
     expect(q('.konsern__text')?.textContent).toBe('Morselskap i et konsern med 55 selskaper');
 
@@ -1013,6 +1013,8 @@ describe('the masthead search view', () => {
     expect(roots.foot.textContent).not.toContain('Hentet');
     expect(roots.foot.textContent).toContain('NLOD 2.0');
 
+    // The way back asks the register for nothing.
+    const asked = fetchMock.mock.calls.length;
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
     expect(app().dataset.state).toBe('result');
     expect(document.body.dataset.answer).toBe('ok');
@@ -1021,7 +1023,7 @@ describe('the masthead search view', () => {
     expect(shownPanel()).toBe('panel-personer');
     expect(roots.search.value).toBe('');
     expect(document.activeElement).toBe(roots.search);
-    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock).toHaveBeenCalledTimes(asked);
     expect(intents.manual).not.toHaveBeenCalled();
   });
 

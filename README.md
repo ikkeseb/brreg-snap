@@ -24,7 +24,7 @@ any registry warnings.*
 
 ## Hva du ser
 
-- **Svaret.** «Ingen varsler i registeret», et tydelig varsel, eller
+- **Svaret.** «Ingen varsler om selskapet», et tydelig varsel, eller
   «Alvorlig» i rød ramme ved konkurs, sletting, tvangsavvikling, eller
   når siden oppgir en bedrift som har en annen nettside i registeret.
   Ingen varsler er ingen garanti for at en butikk er trygg.

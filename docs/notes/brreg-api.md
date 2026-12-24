@@ -285,6 +285,34 @@ manual search box is the fallback. The extension does not carry a
 curated override table to paper over this. See `AGENTS.md` § No
 curated data.
 
+<!-- SECTION: name-search-order -->
+## Name search order: ties are alphabetical, `sort` replaces the match
+
+Every company with the word in its name scores the same, and brreg
+breaks the tie by the alphabet. So `?navn=tine` (1,056 hits) gave ten
+sole traders and never TINE SA (4,914 employees), and `?navn=telenor`
+put the photo club before TELENOR NORGE AS.
+
+`sort=antallAnsatte,DESC` puts the largest first, companies with no
+number last. It replaces the match order altogether, so it needs
+`navnMetodeForSoek=FORTLOEPENDE` (the query as one phrase): the default
+method ORs the words, and any company with «AS» would do. The phrase
+search still returns look-alikes (TINDE, TIND, PEPPER for «peppes»),
+and nothing at all for words in another order or most typos.
+
+So `searchByName` (`src/lib/name-search.ts`), behind every search field,
+asks for the 20 largest and orders them itself: names that begin with
+the query, names that have it further in, names with the words in
+another order, the rest, by employees within each. When ten begin with
+it, that is the answer. If not it asks a second time, in brreg's own
+order, for the small ones and the typos, and the look-alikes of the
+first answer are dropped.
+Measured 2026-12-24 on 20 queries: one request for telenor, dnb and
+sparebank 1, two for the others.
+
+The hostname resolver has its own queries (`docs/notes/resolution.md`
+§ queries).
+
 <!-- SECTION: docs-links -->
 ## Check the docs before curling
 

@@ -104,6 +104,10 @@ export interface LoadCompanyOptions {
   konsern?: boolean;
   // The annual-report year list (for the PDF links).
   aarsregnskapYears?: boolean;
+  // false: don't ask for the figures. The web page (src/web/) can't read
+  // Regnskapsregisteret, which sends no CORS header
+  // (docs/notes/brreg-api.md § cors), so it says where they are instead.
+  regnskap?: false;
   // A group tree already in hand (the company the user drilled in
   // from). When the orgnr sits in it, its place is derived from that
   // tree instead of fetched: drilling within a group costs no request.
@@ -113,7 +117,9 @@ export interface LoadCompanyOptions {
 function fetchSoftParts(orgnr: string, opts: LoadCompanyOptions): Promise<SoftParts> {
   return Promise.all([
     fetchRoller(orgnr).catch((): RollerResponse | undefined => undefined),
-    fetchRegnskap(orgnr).catch((): RegnskapResponse | undefined => undefined),
+    opts.regnskap === false
+      ? undefined
+      : fetchRegnskap(orgnr).catch((): RegnskapResponse | undefined => undefined),
     opts.underenheter
       ? fetchUnderenheter(orgnr).catch((): UnderenheterPage | undefined => undefined)
       : undefined,
@@ -171,6 +177,9 @@ export interface CompanyData extends OrgnrMatch, SoftParts {
   // figures can't load until the user grants it (docs/notes/brreg-api.md
   // § cors). Every other part loads without the grant.
   noHostAccess?: true;
+  // Set when the figures were never asked for (`regnskap: false`): not a
+  // failure, and nothing to retry or grant.
+  figuresNotAsked?: true;
 }
 
 export async function loadCompany(
@@ -200,6 +209,7 @@ export async function loadCompany(
   const data: CompanyData = { ...match, ...soft, konsern: konsern?.konsern, fetchedAt };
   if (konsern?.tree) data.konsernTree = konsern.tree;
   // Asked only after a failure: the common path costs no extra call.
-  if (soft.regnskap === undefined && !(await hasBrregAccess())) data.noHostAccess = true;
+  if (opts.regnskap === false) data.figuresNotAsked = true;
+  else if (soft.regnskap === undefined && !(await hasBrregAccess())) data.noHostAccess = true;
   return data;
 }

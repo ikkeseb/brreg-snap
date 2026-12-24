@@ -422,7 +422,9 @@ function okonomi(input: DossierInput): OkonomiView {
   let trend: TrendView | undefined;
   const years = company.aarsregnskapYears;
   const pdfNote = years && years.length > 0 ? COPY.honestPdf : '';
-  if (!regnskap) {
+  if (company.figuresNotAsked) {
+    figures = { kind: 'text', lines: [COPY.regnskapNotAsked] };
+  } else if (!regnskap) {
     figures = company.noHostAccess
       ? { kind: 'failed', text: COPY.regnskapNoAccess, grant: true }
       : { kind: 'failed', text: COPY.regnskapFailed };

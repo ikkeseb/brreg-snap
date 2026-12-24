@@ -638,7 +638,7 @@ export function createPanelPainter(
       setState('loading', 'loading');
       main.replaceChildren(buildPanelSkeleton(opts));
       renderFooter(foot, { loading: true });
-      live.announce(COPY.loadingOrgnr(orgnrText(orgnr).spaced));
+      live.announce(orgnr === undefined ? COPY.loading : COPY.loadingOrgnr(orgnrText(orgnr).spaced));
     },
 
     result,

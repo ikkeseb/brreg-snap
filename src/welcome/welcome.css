@@ -109,6 +109,11 @@ html {
 .example__card .ident__line b { color: var(--ink); }
 .example__card .answer { margin-top: 12px; }
 .example__card .ledger { margin-top: 10px; }
+/* The popup's own air around the calm answer (brreg.css): the card keeps
+   the height of the loud one beside it. */
+.example__card .answer--ok { padding-top: 10px; padding-bottom: 4px; }
+.example__card .answer--ok .answer__support { margin-top: 1px; }
+.example__card .answer--ok + .ledger { margin-top: 6px; }
 .example__card .ledger-row:last-child { border-bottom: 0; }
 /* under a danger answer nothing reads as reassurance (brreg.css keys this
    on the surface root; the card is its own root here) */

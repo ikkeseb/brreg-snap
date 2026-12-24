@@ -58,6 +58,14 @@ describe('resolveTabContext degraded flag', () => {
     expect(ctx.degraded).toBeUndefined();
   });
 
+  it('takes no org.nr from a link a stranger wrote', async () => {
+    detailedMock.mockResolvedValue({ band: 'none', candidates: [], complete: true });
+    for (const url of ['https://984851006.example.com/', 'https://example.com/?orgnr=984851006']) {
+      const ctx = await resolveTabContext(url, 'DNB 984851006', { readOrgnr: false });
+      expect(ctx.orgnr).toBeUndefined();
+    }
+  });
+
   it('does not mark auto resolutions degraded even on partial data', async () => {
     detailedMock.mockResolvedValue({
       band: 'auto',

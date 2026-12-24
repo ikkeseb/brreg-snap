@@ -12,6 +12,7 @@
 import '../lib/platform/globals.js';
 import { formatOrgnr } from '../lib/format.js';
 import { isFirefox } from '../lib/platform/engine.js';
+import { NO_WARNINGS_HEADLINE, SITE_NOT_JUDGED } from '../lib/trust/answer.js';
 import { buildAnswer } from '../lib/view/components/answer.js';
 import { button, el, glyph, link } from '../lib/view/components/dom.js';
 import { buildLedger } from '../lib/view/components/ledger.js';
@@ -56,7 +57,12 @@ const EXAMPLES: Example[] = [
       { label: COPY.dagligLeder, name: 'Ingrid Solheim' },
       { label: COPY.styreleder, name: 'Per Haugen' },
     ],
-    answer: { tone: 'ok', headline: 'Ingen varsler i registeret', actions: [] },
+    answer: {
+      tone: 'ok',
+      headline: NO_WARNINGS_HEADLINE,
+      supporting: SITE_NOT_JUDGED,
+      actions: [],
+    },
     ledger: [
       row('kobling', 'Kobling', 'ok', 'nordvik.no er registrert hjemmeside'),
       row('status', 'Status', 'ok', 'Aktiv'),

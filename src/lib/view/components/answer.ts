@@ -1,5 +1,6 @@
 // The answer: ONE headline in the tone of the most severe finding.
-//   ok      quiet band with a seal, no support line
+//   ok      quiet band with a seal; on a site, the line that it is no
+//           verdict on the site
 //   warn    firmer band, support line, the way out inside it
 //   danger  the verdict: role="alert", no seal, a kicker («✕ Alvorlig»),
 //           the headline as plain prose around the key word so a screen

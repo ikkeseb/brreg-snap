@@ -218,6 +218,8 @@ export const COPY = {
   // longer one breaks the 600 px cap (ui.md § popup-budget).
   regnskapNoAccessShort: 'Mangler tilgang til regnskapstallene.',
   grantAccess: 'Gi tilgang',
+  // The web page: the figures' endpoint answers extensions only.
+  regnskapNotAsked: 'Registeret lar ikke nettsider hente tallene. De står i årsregnskapet under.',
   regnskapNone: 'Ingen årsregnskap er registrert.',
   regnskapNoFigures: 'Regnskap registrert, men uten utdrag.',
   specialAccounts:
@@ -346,8 +348,8 @@ export const COPY = {
     lead: 'brreg-snap finner bedriften bak nettsiden du er på og henter det viktigste fra Brønnøysundregistrene: org.nr, status, ledelse, regnskap, konsern og eventuelle varsler.',
     // The two fictional examples; the tag says so on the card itself.
     exampleTag: 'Oppdiktet eksempel',
-    calm: 'Rolig når alt er i orden',
-    loud: 'Tydelig når det ikke er det',
+    calm: 'Rolig når selskapet ikke har varsler',
+    loud: 'Tydelig når det har det',
     waysHead: 'Tre måter å slå opp',
     toolbarHead: 'Knappen i verktøylinjen',
     toolbarChrome: 'Fest den først: klikk puslespillbrikken øverst til høyre og trykk nålen ved brreg-snap.',
@@ -365,6 +367,43 @@ export const COPY = {
     source: 'Kildekode på GitHub',
     sourceUrl: 'https://github.com/ikkeseb/brreg-snap',
   },
+} as const;
+
+// The web page's own words (src/web/). A separate export, so none of it
+// ships in the extension. What the page shows before any script runs
+// stands in src/web/index.html.
+export const WEB_COPY = {
+  title: 'Hvem står bak? · brreg-snap',
+  titleFor: (name: string) => `${name} · brreg-snap`,
+  pasteEmpty: 'Utklippstavlen er tom.',
+  pasteRefused: 'Nettleseren ga ikke tilgang. Hold inne i feltet og lim inn der.',
+  linkCopied: 'Lenken er kopiert',
+  brokenLink: 'Lenken er ikke skrevet slik en nettleser kan åpne den.',
+  whichLink: 'Meldingen har flere lenker. Hvilken?',
+  exampleReal: 'en vanlig adresse',
+  exampleDisguised: 'ligner brreg.no, men er en annen side',
+  resolving: (site: string) => `Slår opp ${site} …`,
+
+  // The address, read out
+  goesTo: 'Lenken går til',
+  posesInFront: (posed: string, site: string) => `Den begynner med ${posed}, men det er ${site} du kommer til.`,
+  posesAsUser: (posed: string, site: string) => `Det står ${posed} foran @, men det er ${site} du kommer til.`,
+  // Only for a posed domain, and only where it helps: the way there that
+  // no link can bend.
+  goYourself: (posed: string) => `Skal du til ${posed}, så skriv adressen selv.`,
+  foreignLetters: 'Adressen har uvanlige tegn. Den kan ligne på en du kjenner uten å være den.',
+
+  // Nothing found: what that does and does not say, and the way on
+  // (ehandelsloven § 8: a shop must state its org.nr). Never said about
+  // a posed address: it would send people into the site.
+  noMatchMeans: 'Det sier ikke om siden er ekte eller falsk.',
+  noMatchNext: 'Norske nettbutikker skal oppgi org.nr på siden. Du kan lime det inn her, men hvem som helst kan skrive et org.nr.',
+
+  install: 'Legg til på hjemskjermen',
+  installWhy: 'Da kan du dele en lenke rett hit fra andre apper.',
+  desktop: 'På PC finnes brreg-snap som utvidelse for',
+  firefoxUrl: 'https://addons.mozilla.org/firefox/addon/brreg-snap/',
+  chromeUrl: 'https://chromewebstore.google.com/detail/brreg-snap/mccggmiialopdaaokhakeijmbafhdmli',
 } as const;
 
 // «Rapporter feil treff»: a mailto link the user clicks, prefilled with

@@ -1,0 +1,1627 @@
+{
+  "request": "/enhetsregisteret/api/enheter?navn=kiwi&navnMetodeForSoek=FORTLOEPENDE&sort=antallAnsatte%2CDESC&size=20",
+  "status": 200,
+  "body": {
+    "_embedded": {
+      "enheter": [
+        {
+          "aktivitet": [
+            "Drive dagligvarevirksomhet innenfor Kiwi-kjeden i definert region,",
+            "samt alt som står i forbindelse med dette."
+          ],
+          "antallAnsatte": 3073,
+          "epostadresse": "post@example.no",
+          "erIKonsern": true,
+          "forretningsadresse": {
+            "adresse": [
+              "Eksempelveien 1"
+            ],
+            "kommune": "LIER",
+            "kommunenummer": "3312",
+            "land": "Norge",
+            "landkode": "NO",
+            "postnummer": "3414",
+            "poststed": "LIERSTRANDA"
+          },
+          "frivilligMvaRegistrertBeskrivelser": [
+            "Utleier av bygg eller anlegg"
+          ],
+          "harRegistrertAntallAnsatte": true,
+          "historiskeNavn": [
+            {
+              "fraDato": "1995-02-19 20:07:00",
+              "navn": "KIWI MINIPRIS AS",
+              "tilDato": "2007-02-15 23:22:36"
+            }
+          ],
+          "institusjonellSektorkode": {
+            "beskrivelse": "Private aksjeselskaper mv.",
+            "kode": "2100"
+          },
+          "kapital": {
+            "antallAksjer": 221351,
+            "belop": 2213510,
+            "innfortDato": "2008-12-29",
+            "type": "Aksjekapital",
+            "valuta": "NOK"
+          },
+          "konkurs": false,
+          "maalform": "Bokmål",
+          "naeringskode1": {
+            "beskrivelse": "Detaljhandel med bredt vareutvalg med hovedvekt på nærings- og nytelsesmidler",
+            "kode": "47.110"
+          },
+          "navn": "NG KIWI OSLO AKERSHUS AS",
+          "organisasjonsform": {
+            "beskrivelse": "Aksjeselskap",
+            "kode": "AS"
+          },
+          "organisasjonsnummer": "937846231",
+          "paategninger": [],
+          "postadresse": {
+            "adresse": [
+              "Eksempelveien 1"
+            ],
+            "kommune": "LIER",
+            "kommunenummer": "3312",
+            "land": "Norge",
+            "landkode": "NO",
+            "postnummer": "3412",
+            "poststed": "LIERSTRANDA"
+          },
+          "registreringsdatoAntallAnsatteEnhetsregisteret": "2026-12-15",
+          "registreringsdatoAntallAnsatteNAVAaregisteret": "2026-12-10",
+          "registreringsdatoEnhetsregisteret": "1995-02-19",
+          "registreringsdatoForetaksregisteret": "1990-03-16",
+          "registreringsdatoFrivilligMerverdiavgiftsregisteret": "2021-03-02",
+          "registreringsdatoMerverdiavgiftsregisteret": "1985-11-01",
+          "registreringsdatoMerverdiavgiftsregisteretEnhetsregisteret": "1995-02-19",
+          "registrertIForetaksregisteret": true,
+          "registrertIFrivillighetsregisteret": false,
+          "registrertIMvaregisteret": true,
+          "registrertIPartiregisteret": false,
+          "registrertIStiftelsesregisteret": false,
+          "respons_klasse": "Enhet",
+          "sisteInnsendteAarsregnskap": "2025",
+          "stiftelsesdato": "1985-11-18",
+          "telefon": "00000000",
+          "underAvvikling": false,
+          "underTvangsavviklingEllerTvangsopplosning": false,
+          "vedtektsdato": "2011-09-13",
+          "vedtektsfestetFormaal": [
+            "Å drive dagligvarevirksomhet innenfor Kiwi-kjeden i definert region,",
+            "samt alt som står i forbindelse med dette.  Selskapets forvaltning",
+            "skal følge de til enhver tid vedtatte mål og retningslinjer nedfelt i",
+            "Overliggende styringsdokument for Kiwi-konseptet, innenfor det til",
+            "enhver tid geografisk tildelte området. Herunder inngår investeringer",
+            "i aksjer og andre selskaper i den grad dette inngår i realisering av",
+            "ovennevnte formål."
+          ]
+        },
+        {
+          "aktivitet": [
+            "Drive dagligvarevirksomhet innenfor Kiwi-kjeden i definert region,",
+            "samt alt som står i forbindelse med dette."
+          ],
+          "antallAnsatte": 1806,
+          "epostadresse": "post@example.no",
+          "erIKonsern": true,
+          "forretningsadresse": {
+            "adresse": [
+              "Eksempelveien 1"
+            ],
+            "kommune": "LIER",
+            "kommunenummer": "3312",
+            "land": "Norge",
+            "landkode": "NO",
+            "postnummer": "3414",
+            "poststed": "LIERSTRANDA"
+          },
+          "frivilligMvaRegistrertBeskrivelser": [
+            "Utleier av bygg eller anlegg"
+          ],
+          "harRegistrertAntallAnsatte": true,
+          "historiskeNavn": [
+            {
+              "fraDato": "2001-02-10 14:58:38",
+              "navn": "MATHUSET LEIRA AS",
+              "tilDato": "2002-09-09 20:11:21"
+            }
+          ],
+          "institusjonellSektorkode": {
+            "beskrivelse": "Private aksjeselskaper mv.",
+            "kode": "2100"
+          },
+          "kapital": {
+            "antallAksjer": 24583,
+            "belop": 24583000,
+            "innfortDato": "2007-12-27",
+            "type": "Aksjekapital",
+            "valuta": "NOK"
+          },
+          "konkurs": false,
+          "maalform": "Bokmål",
+          "naeringskode1": {
+            "beskrivelse": "Detaljhandel med bredt vareutvalg med hovedvekt på nærings- og nytelsesmidler",
+            "kode": "47.110"
+          },
+          "naeringskode2": {
+            "beskrivelse": "Detaljhandel med drivstoff til motorvogner",
+            "kode": "47.300"
+          },
+          "navn": "NG KIWI INNLAND AS",
+          "organisasjonsform": {
+            "beskrivelse": "Aksjeselskap",
+            "kode": "AS"
+          },
+          "organisasjonsnummer": "982897564",
+          "paategninger": [],
+          "postadresse": {
+            "adresse": [
+              "Eksempelveien 1"
+            ],
+            "kommune": "LIER",
+            "kommunenummer": "3312",
+            "land": "Norge",
+            "landkode": "NO",
+            "postnummer": "3412",
+            "poststed": "LIERSTRANDA"
+          },
+          "registreringsdatoAntallAnsatteEnhetsregisteret": "2026-12-15",
+          "registreringsdatoAntallAnsatteNAVAaregisteret": "2026-12-10",
+          "registreringsdatoEnhetsregisteret": "2001-02-10",
+          "registreringsdatoForetaksregisteret": "2001-02-10",
+          "registreringsdatoFrivilligMerverdiavgiftsregisteret": "2021-02-27",
+          "registreringsdatoMerverdiavgiftsregisteret": "2001-03-01",
+          "registreringsdatoMerverdiavgiftsregisteretEnhetsregisteret": "2001-03-06",
+          "registrertIForetaksregisteret": true,
+          "registrertIFrivillighetsregisteret": false,
+          "registrertIMvaregisteret": true,
+          "registrertIPartiregisteret": false,
+          "registrertIStiftelsesregisteret": false,
+          "respons_klasse": "Enhet",
+          "sisteInnsendteAarsregnskap": "2025",
+          "stiftelsesdato": "2000-12-07",
+          "telefon": "00000000",
+          "underAvvikling": false,
+          "underTvangsavviklingEllerTvangsopplosning": false,
+          "vedtektsdato": "2017-04-18",
+          "vedtektsfestetFormaal": [
+            "Dagligvarevirksomhet innenfor Kiwi-kjeden",
+            "i definert region, samt alt som står i forbindelse med dette.",
+            "Selskapets forvaltning skal følge de til enhver tid vedtatte mål og",
+            "retningslinjer nedfelt i overliggende styringsdokument for",
+            "Kiwi-konseptet, innenfor det til enhver tid geografisk tildelte",
+            "området. Herunder inngår investeringer i aksjer og andre selskaper i",
+            "den grad dette inngår i realisering av ovennevnte formål."
+          ]
+        },
+        {
+          "aktivitet": [
+            "Drive dagligvarevirksomhet innenfor Kiwi-kjeden i definert region,",
+            "samt alt som står i forbindelse med dette."
+          ],
+          "antallAnsatte": 1434,
+          "epostadresse": "post@example.no",
+          "erIKonsern": true,
+          "forretningsadresse": {
+            "adresse": [
+              "Eksempelveien 1"
+            ],
+            "kommune": "LIER",
+            "kommunenummer": "3312",
+            "land": "Norge",
+            "landkode": "NO",
+            "postnummer": "3414",
+            "poststed": "LIERSTRANDA"
+          },
+          "frivilligMvaRegistrertBeskrivelser": [
+            "Utleier av bygg eller anlegg"
+          ],
+          "harRegistrertAntallAnsatte": true,
+          "historiskeNavn": [
+            {
+              "fraDato": "1997-12-16 19:06:50",
+              "navn": "BIRKEVEIEN MAT AS",
+              "tilDato": "2001-12-17 20:33:40"
+            },
+            {
+              "fraDato": "2001-12-17 20:33:40",
+              "navn": "VEST LAVPRIS AS",
+              "tilDato": "2002-09-14 14:32:32"
+            },
+            {
+              "fraDato": "2002-09-14 14:32:32",
+              "navn": "NORGESGRUPPEN KIWI VEST AS",
+              "tilDato": "2003-02-11 21:07:37"
+            }
+          ],
+          "institusjonellSektorkode": {
+            "beskrivelse": "Private aksjeselskaper mv.",
+            "kode": "2100"
+          },
+          "kapital": {
+            "antallAksjer": 500,
+            "belop": 500000,
+            "innfortDato": "2001-12-17",
+            "type": "Aksjekapital",
+            "valuta": "NOK"
+          },
+          "konkurs": false,
+          "maalform": "Bokmål",
+          "naeringskode1": {
+            "beskrivelse": "Detaljhandel med bredt vareutvalg med hovedvekt på nærings- og nytelsesmidler",
+            "kode": "47.110"
+          },
+          "navn": "NG KIWI VEST AS",
+          "organisasjonsform": {
+            "beskrivelse": "Aksjeselskap",
+            "kode": "AS"
+          },
+          "organisasjonsnummer": "979443137",
+          "paategninger": [],
+          "postadresse": {
+            "adresse": [
+              "Eksempelveien 1"
+            ],
+            "kommune": "LIER",
+            "kommunenummer": "3312",
+            "land": "Norge",
+            "landkode": "NO",
+            "postnummer": "3412",
+            "poststed": "LIERSTRANDA"
+          },
+          "registreringsdatoAntallAnsatteEnhetsregisteret": "2026-12-15",
+          "registreringsdatoAntallAnsatteNAVAaregisteret": "2026-12-10",
+          "registreringsdatoEnhetsregisteret": "1997-12-16",
+          "registreringsdatoForetaksregisteret": "1997-12-16",
+          "registreringsdatoFrivilligMerverdiavgiftsregisteret": "2021-03-08",
+          "registreringsdatoMerverdiavgiftsregisteret": "1997-11-01",
+          "registreringsdatoMerverdiavgiftsregisteretEnhetsregisteret": "1998-01-07",
+          "registrertIForetaksregisteret": true,
+          "registrertIFrivillighetsregisteret": false,
+          "registrertIMvaregisteret": true,
+          "registrertIPartiregisteret": false,
+          "registrertIStiftelsesregisteret": false,
+          "respons_klasse": "Enhet",
+          "sisteInnsendteAarsregnskap": "2025",
+          "stiftelsesdato": "1997-11-24",
+          "telefon": "00000000",
+          "underAvvikling": false,
+          "underTvangsavviklingEllerTvangsopplosning": false,
+          "vedtektsdato": "2011-09-13",
+          "vedtektsfestetFormaal": [
+            "Drive dagligvarevirksomhet innenfor Kiwi-kjeden i definert region,",
+            "samt alt som står i forbindelse med dette. Selskapets forvaltning skal",
+            "følge de til enhver tid vedtatte mål og retningslinjer nedfelt i",
+            "Overliggende styringsdokument for Kiwi-konseptet, innenfor det til",
+            "enhver tid geografisk tildelte området. Herunder inngår investeringer",
+            "i aksjer og andre selskaper i den grad dette inngår i realisering av",
+            "ovennevnte formål."
+          ]
+        },
+        {
+          "aktivitet": [
+            "Dagligvarevirksomhet innenfor Kiwi-kjeden i definert region,",
+            "samt alt som står i forbindelse med dette."
+          ],
+          "antallAnsatte": 1238,
+          "epostadresse": "post@example.no",
+          "erIKonsern": true,
+          "forretningsadresse": {
+            "adresse": [
+              "Eksempelveien 1"
+            ],
+            "kommune": "LIER",
+            "kommunenummer": "3312",
+            "land": "Norge",
+            "landkode": "NO",
+            "postnummer": "3414",
+            "poststed": "LIERSTRANDA"
+          },
+          "frivilligMvaRegistrertBeskrivelser": [
+            "Utleier av bygg eller anlegg"
+          ],
+          "harRegistrertAntallAnsatte": true,
+          "historiskeNavn": [
+            {
+              "fraDato": "1995-02-19 20:33:00",
+              "navn": "TELESENTERET AS",
+              "tilDato": "2003-05-07 20:40:36"
+            }
+          ],
+          "institusjonellSektorkode": {
+            "beskrivelse": "Private aksjeselskaper mv.",
+            "kode": "2100"
+          },
+          "kapital": {
+            "antallAksjer": 1820,
+            "belop": 1820000,
+            "innfortDato": "2007-11-17",
+            "type": "Aksjekapital",
+            "valuta": "NOK"
+          },
+          "konkurs": false,
+          "maalform": "Bokmål",
+          "naeringskode1": {
+            "beskrivelse": "Detaljhandel med bredt vareutvalg med hovedvekt på nærings- og nytelsesmidler",
+            "kode": "47.110"
+          },
+          "navn": "NG KIWI BUSKERUD AS",
+          "organisasjonsform": {
+            "beskrivelse": "Aksjeselskap",
+            "kode": "AS"
+          },
+          "organisasjonsnummer": "941673651",
+          "paategninger": [],
+          "postadresse": {
+            "adresse": [
+              "Eksempelveien 1"
+            ],
+            "kommune": "LIER",
+            "kommunenummer": "3312",
+            "land": "Norge",
+            "landkode": "NO",
+            "postnummer": "3412",
+            "poststed": "LIERSTRANDA"
+          },
+          "registreringsdatoAntallAnsatteEnhetsregisteret": "2026-11-12",
+          "registreringsdatoAntallAnsatteNAVAaregisteret": "2026-11-10",
+          "registreringsdatoEnhetsregisteret": "1995-02-19",
+          "registreringsdatoForetaksregisteret": "1989-09-28",
+          "registreringsdatoFrivilligMerverdiavgiftsregisteret": "2014-01-18",
+          "registreringsdatoMerverdiavgiftsregisteret": "1986-11-01",
+          "registreringsdatoMerverdiavgiftsregisteretEnhetsregisteret": "2002-07-27",
+          "registrertIForetaksregisteret": true,
+          "registrertIFrivillighetsregisteret": false,
+          "registrertIMvaregisteret": true,
+          "registrertIPartiregisteret": false,
+          "registrertIStiftelsesregisteret": false,
+          "respons_klasse": "Enhet",
+          "sisteInnsendteAarsregnskap": "2025",
+          "stiftelsesdato": "1986-10-22",
+          "telefon": "00000000",
+          "underAvvikling": false,
+          "underTvangsavviklingEllerTvangsopplosning": false,
+          "vedtektsdato": "2011-09-13",
+          "vedtektsfestetFormaal": [
+            "Dagligvarevirksomhet innenfor Kiwi-kjeden i definert region, samt alt",
+            "som står i forbindelse med dette. Selskapets forvaltning skal følge de",
+            "til enhver tid vedtatte mål og retningslinjer nedfelt i Overliggende",
+            "styringsdokument for Kiwi-konseptet, innenfor det til enhver tid",
+            "geografisk tildelte området. Herunder inngår investeringer i aksjer og",
+            "andre selskaper i den grad dette inngår i realisering av ovennevnte",
+            "formål."
+          ]
+        },
+        {
+          "aktivitet": [
+            "Drive dagligvarevirksomhet innenfor Kiwi-kjeden i definert region,",
+            "samt alt som står i forbindelse med dette."
+          ],
+          "antallAnsatte": 1095,
+          "epostadresse": "post@example.no",
+          "erIKonsern": true,
+          "forretningsadresse": {
+            "adresse": [
+              "Eksempelveien 1"
+            ],
+            "kommune": "LIER",
+            "kommunenummer": "3312",
+            "land": "Norge",
+            "landkode": "NO",
+            "postnummer": "3414",
+            "poststed": "LIERSTRANDA"
+          },
+          "frivilligMvaRegistrertBeskrivelser": [
+            "Utleier av bygg eller anlegg"
+          ],
+          "harRegistrertAntallAnsatte": true,
+          "historiskeNavn": [
+            {
+              "fraDato": "2000-04-05 18:26:20",
+              "navn": "SKOV INVEST AS",
+              "tilDato": "2002-12-20 16:06:39"
+            }
+          ],
+          "institusjonellSektorkode": {
+            "beskrivelse": "Private aksjeselskaper mv.",
+            "kode": "2100"
+          },
+          "kapital": {
+            "antallAksjer": 1100,
+            "belop": 1210000,
+            "innfortDato": "2007-11-17",
+            "type": "Aksjekapital",
+            "valuta": "NOK"
+          },
+          "konkurs": false,
+          "maalform": "Bokmål",
+          "naeringskode1": {
+            "beskrivelse": "Detaljhandel med bredt vareutvalg med hovedvekt på nærings- og nytelsesmidler",
+            "kode": "47.110"
+          },
+          "navn": "NG KIWI ØST AS",
+          "organisasjonsform": {
+            "beskrivelse": "Aksjeselskap",
+            "kode": "AS"
+          },
+          "organisasjonsnummer": "981900847",
+          "paategninger": [],
+          "postadresse": {
+            "adresse": [
+              "Eksempelveien 1"
+            ],
+            "kommune": "LIER",
+            "kommunenummer": "3312",
+            "land": "Norge",
+            "landkode": "NO",
+            "postnummer": "3412",
+            "poststed": "LIERSTRANDA"
+          },
+          "registreringsdatoAntallAnsatteEnhetsregisteret": "2026-12-15",
+          "registreringsdatoAntallAnsatteNAVAaregisteret": "2026-12-10",
+          "registreringsdatoEnhetsregisteret": "2000-04-05",
+          "registreringsdatoForetaksregisteret": "2000-04-05",
+          "registreringsdatoFrivilligMerverdiavgiftsregisteret": "2021-03-08",
+          "registreringsdatoMerverdiavgiftsregisteret": "2002-11-01",
+          "registreringsdatoMerverdiavgiftsregisteretEnhetsregisteret": "2013-06-12",
+          "registrertIForetaksregisteret": true,
+          "registrertIFrivillighetsregisteret": false,
+          "registrertIMvaregisteret": true,
+          "registrertIPartiregisteret": false,
+          "registrertIStiftelsesregisteret": false,
+          "respons_klasse": "Enhet",
+          "sisteInnsendteAarsregnskap": "2025",
+          "stiftelsesdato": "2000-03-30",
+          "telefon": "00000000",
+          "underAvvikling": false,
+          "underTvangsavviklingEllerTvangsopplosning": false,
+          "vedtektsdato": "2011-09-13",
+          "vedtektsfestetFormaal": [
+            "Å drive dagligvarevirksomhet innenfor Kiwi-kjeden i definert region,",
+            "samt alt som står i forbindelse med dette.  Selskapets forvaltning",
+            "skal følge de til enhver tid vedtatte mål og retningslinjer nedfelt i",
+            "Overliggende styringsdokument for Kiwi-konseptet, innenfor det til",
+            "enhver tid geografisk tildelte området. Herunder inngår investeringer",
+            "i aksjer og andre selskaper i den grad dette inngår i realisering av",
+            "ovennevnte formål."
+          ]
+        },
+        {
+          "aktivitet": [
+            "Drive dagligvarevirksomhet innenfor Kiwi-kjeden i definert region,",
+            "samt alt som står i forbindelse med dette"
+          ],
+          "antallAnsatte": 1053,
+          "epostadresse": "post@example.no",
+          "erIKonsern": true,
+          "forretningsadresse": {
+            "adresse": [
+              "Eksempelveien 1"
+            ],
+            "kommune": "LIER",
+            "kommunenummer": "3312",
+            "land": "Norge",
+            "landkode": "NO",
+            "postnummer": "3414",
+            "poststed": "LIERSTRANDA"
+          },
+          "frivilligMvaRegistrertBeskrivelser": [
+            "Utleier av bygg eller anlegg"
+          ],
+          "harRegistrertAntallAnsatte": true,
+          "historiskeNavn": [],
+          "institusjonellSektorkode": {
+            "beskrivelse": "Private aksjeselskaper mv.",
+            "kode": "2100"
+          },
+          "kapital": {
+            "antallAksjer": 1100,
+            "belop": 1320000,
+            "innfortDato": "2007-11-17",
+            "type": "Aksjekapital",
+            "valuta": "NOK"
+          },
+          "konkurs": false,
+          "maalform": "Bokmål",
+          "naeringskode1": {
+            "beskrivelse": "Detaljhandel med bredt vareutvalg med hovedvekt på nærings- og nytelsesmidler",
+            "kode": "47.110"
+          },
+          "navn": "NG KIWI VESTFOLD TELEMARK AS",
+          "organisasjonsform": {
+            "beskrivelse": "Aksjeselskap",
+            "kode": "AS"
+          },
+          "organisasjonsnummer": "984981384",
+          "paategninger": [],
+          "postadresse": {
+            "adresse": [
+              "Eksempelveien 1"
+            ],
+            "kommune": "LIER",
+            "kommunenummer": "3312",
+            "land": "Norge",
+            "landkode": "NO",
+            "postnummer": "3412",
+            "poststed": "LIERSTRANDA"
+          },
+          "registreringsdatoAntallAnsatteEnhetsregisteret": "2026-12-14",
+          "registreringsdatoAntallAnsatteNAVAaregisteret": "2026-12-10",
+          "registreringsdatoEnhetsregisteret": "2002-10-24",
+          "registreringsdatoForetaksregisteret": "2002-10-24",
+          "registreringsdatoFrivilligMerverdiavgiftsregisteret": "2021-03-03",
+          "registreringsdatoMerverdiavgiftsregisteret": "2003-01-01",
+          "registreringsdatoMerverdiavgiftsregisteretEnhetsregisteret": "2003-04-15",
+          "registrertIForetaksregisteret": true,
+          "registrertIFrivillighetsregisteret": false,
+          "registrertIMvaregisteret": true,
+          "registrertIPartiregisteret": false,
+          "registrertIStiftelsesregisteret": false,
+          "respons_klasse": "Enhet",
+          "sisteInnsendteAarsregnskap": "2025",
+          "stiftelsesdato": "2002-10-07",
+          "telefon": "00000000",
+          "underAvvikling": false,
+          "underTvangsavviklingEllerTvangsopplosning": false,
+          "vedtektsdato": "2011-09-13",
+          "vedtektsfestetFormaal": [
+            "Å drive dagligvarevirksomhet innenfor Kiwi-kjeden i definert region,",
+            "samt alt som står i forbindelse med dette.  Selskapets forvaltning",
+            "skal følge de til enhver tid vedtatte mål og retningslinjer nedfelt i",
+            "Overliggende styringsdokument for Kiwi-konseptet, innenfor det til",
+            "enhver tid geografisk tildelte området. Herunder inngår investeringer",
+            "i aksjer og andre selskaper i den grad dette inngår i realisering av",
+            "ovennevnte formål."
+          ]
+        },
+        {
+          "aktivitet": [
+            "Drive dagligvarevirksomhet innenfor Kiwi-kjeden i definert region,",
+            "samt alt som står i forbindelse med dette."
+          ],
+          "antallAnsatte": 1032,
+          "epostadresse": "post@example.no",
+          "erIKonsern": true,
+          "forretningsadresse": {
+            "adresse": [
+              "Eksempelveien 1"
+            ],
+            "kommune": "LIER",
+            "kommunenummer": "3312",
+            "land": "Norge",
+            "landkode": "NO",
+            "postnummer": "3414",
+            "poststed": "LIERSTRANDA"
+          },
+          "harRegistrertAntallAnsatte": true,
+          "historiskeNavn": [
+            {
+              "fraDato": "2002-12-17 20:46:49",
+              "navn": "NG KIWI ROGALAND II AS",
+              "tilDato": "2004-02-04 20:37:01"
+            }
+          ],
+          "institusjonellSektorkode": {
+            "beskrivelse": "Private aksjeselskaper mv.",
+            "kode": "2100"
+          },
+          "kapital": {
+            "antallAksjer": 25000,
+            "belop": 25000000,
+            "innfortDato": "2004-12-02",
+            "type": "Aksjekapital",
+            "valuta": "NOK"
+          },
+          "konkurs": false,
+          "maalform": "Bokmål",
+          "naeringskode1": {
+            "beskrivelse": "Detaljhandel med bredt vareutvalg med hovedvekt på nærings- og nytelsesmidler",
+            "kode": "47.110"
+          },
+          "navn": "NG KIWI ROGALAND AS",
+          "organisasjonsform": {
+            "beskrivelse": "Aksjeselskap",
+            "kode": "AS"
+          },
+          "organisasjonsnummer": "985208042",
+          "paategninger": [],
+          "postadresse": {
+            "adresse": [
+              "Eksempelveien 1"
+            ],
+            "kommune": "LIER",
+            "kommunenummer": "3312",
+            "land": "Norge",
+            "landkode": "NO",
+            "postnummer": "3412",
+            "poststed": "LIERSTRANDA"
+          },
+          "registreringsdatoAntallAnsatteEnhetsregisteret": "2026-12-15",
+          "registreringsdatoAntallAnsatteNAVAaregisteret": "2026-12-10",
+          "registreringsdatoEnhetsregisteret": "2002-12-17",
+          "registreringsdatoForetaksregisteret": "2002-12-17",
+          "registreringsdatoMerverdiavgiftsregisteret": "2003-01-01",
+          "registreringsdatoMerverdiavgiftsregisteretEnhetsregisteret": "2003-05-17",
+          "registrertIForetaksregisteret": true,
+          "registrertIFrivillighetsregisteret": false,
+          "registrertIMvaregisteret": true,
+          "registrertIPartiregisteret": false,
+          "registrertIStiftelsesregisteret": false,
+          "respons_klasse": "Enhet",
+          "sisteInnsendteAarsregnskap": "2025",
+          "stiftelsesdato": "2002-12-15",
+          "telefon": "00000000",
+          "underAvvikling": false,
+          "underTvangsavviklingEllerTvangsopplosning": false,
+          "vedtektsdato": "2011-09-13",
+          "vedtektsfestetFormaal": [
+            "Drive dagligvarevirksomhet innenfor Kiwi-kjeden i definert region,",
+            "samt alt som står i forbindelse med dette. Selskapets forvaltning skal",
+            "følge de til enhver tid vedtatte mål og retningslinjer nedfelt i",
+            "Overliggende styringsdokument for Kiwi-konseptet, innenfor det til",
+            "enhver tid geografisk tildelte området. Herunder inngår investeringer",
+            "i aksjer og andre selskaper i den grad dette inngår i realisering av",
+            "ovennevnte formål."
+          ]
+        },
+        {
+          "aktivitet": [
+            "Dagligvarevirksomhet innenfor Kiwi-kjeden i definert region,",
+            "samt alt som står i forbindelse med dette."
+          ],
+          "antallAnsatte": 819,
+          "epostadresse": "post@example.no",
+          "erIKonsern": true,
+          "forretningsadresse": {
+            "adresse": [
+              "Eksempelveien 1"
+            ],
+            "kommune": "LIER",
+            "kommunenummer": "3312",
+            "land": "Norge",
+            "landkode": "NO",
+            "postnummer": "3414",
+            "poststed": "LIERSTRANDA"
+          },
+          "harRegistrertAntallAnsatte": true,
+          "historiskeNavn": [],
+          "institusjonellSektorkode": {
+            "beskrivelse": "Private aksjeselskaper mv.",
+            "kode": "2100"
+          },
+          "kapital": {
+            "antallAksjer": 500,
+            "belop": 25000000,
+            "innfortDato": "2013-12-10",
+            "type": "Aksjekapital",
+            "valuta": "NOK"
+          },
+          "konkurs": false,
+          "maalform": "Bokmål",
+          "naeringskode1": {
+            "beskrivelse": "Detaljhandel med bredt vareutvalg med hovedvekt på nærings- og nytelsesmidler",
+            "kode": "47.110"
+          },
+          "navn": "NG KIWI MIDT-NORGE AS",
+          "organisasjonsform": {
+            "beskrivelse": "Aksjeselskap",
+            "kode": "AS"
+          },
+          "organisasjonsnummer": "988041866",
+          "paategninger": [],
+          "postadresse": {
+            "adresse": [
+              "Eksempelveien 1"
+            ],
+            "kommune": "LIER",
+            "kommunenummer": "3312",
+            "land": "Norge",
+            "landkode": "NO",
+            "postnummer": "3412",
+            "poststed": "LIERSTRANDA"
+          },
+          "registreringsdatoAntallAnsatteEnhetsregisteret": "2026-12-15",
+          "registreringsdatoAntallAnsatteNAVAaregisteret": "2026-12-10",
+          "registreringsdatoEnhetsregisteret": "2005-04-09",
+          "registreringsdatoForetaksregisteret": "2005-04-09",
+          "registreringsdatoMerverdiavgiftsregisteret": "2005-01-01",
+          "registreringsdatoMerverdiavgiftsregisteretEnhetsregisteret": "2005-05-04",
+          "registrertIForetaksregisteret": true,
+          "registrertIFrivillighetsregisteret": false,
+          "registrertIMvaregisteret": true,
+          "registrertIPartiregisteret": false,
+          "registrertIStiftelsesregisteret": false,
+          "respons_klasse": "Enhet",
+          "sisteInnsendteAarsregnskap": "2025",
+          "stiftelsesdato": "2005-03-01",
+          "telefon": "00000000",
+          "underAvvikling": false,
+          "underTvangsavviklingEllerTvangsopplosning": false,
+          "vedtektsdato": "2013-11-25",
+          "vedtektsfestetFormaal": [
+            "Dagligvarevirksomhet innenfor Kiwi-kjeden",
+            "i definert region, samt alt som står i forbindelse med dette.",
+            "Selskapets forvaltning skal følge de til enhver tid vedtatte mål og",
+            "retningslinjer nedfelt i Overliggende styringsdokument for",
+            "Kiwi-konseptet, innenfor det til enhver tid geografisk tildelte",
+            "området. Herunder inngår investeringer i aksjer og andre selskaper i",
+            "den grad dette inngår i realisering av ovennevnte formål."
+          ]
+        },
+        {
+          "aktivitet": [
+            "Drive dagligvarevirksomhet innenfor Kiwi-kjeden i definert region,",
+            "samt alt som står i forbindelse med dette."
+          ],
+          "antallAnsatte": 756,
+          "epostadresse": "post@example.no",
+          "erIKonsern": true,
+          "forretningsadresse": {
+            "adresse": [
+              "Eksempelveien 1"
+            ],
+            "kommune": "LIER",
+            "kommunenummer": "3312",
+            "land": "Norge",
+            "landkode": "NO",
+            "postnummer": "3414",
+            "poststed": "LIERSTRANDA"
+          },
+          "harRegistrertAntallAnsatte": true,
+          "historiskeNavn": [
+            {
+              "fraDato": "2000-04-13 18:32:12",
+              "navn": "VÅGSBYGD SENTER MAT AS",
+              "tilDato": "2002-01-11 15:27:30"
+            },
+            {
+              "fraDato": "2002-01-11 15:27:30",
+              "navn": "KIWI SØR AS",
+              "tilDato": "2002-12-10 20:48:56"
+            }
+          ],
+          "institusjonellSektorkode": {
+            "beskrivelse": "Private aksjeselskaper mv.",
+            "kode": "2100"
+          },
+          "kapital": {
+            "antallAksjer": 6250,
+            "belop": 6250000,
+            "innfortDato": "2002-12-12",
+            "type": "Aksjekapital",
+            "valuta": "NOK"
+          },
+          "konkurs": false,
+          "maalform": "Bokmål",
+          "naeringskode1": {
+            "beskrivelse": "Detaljhandel med bredt vareutvalg med hovedvekt på nærings- og nytelsesmidler",
+            "kode": "47.110"
+          },
+          "navn": "NG KIWI AGDER AS",
+          "organisasjonsform": {
+            "beskrivelse": "Aksjeselskap",
+            "kode": "AS"
+          },
+          "organisasjonsnummer": "981911946",
+          "paategninger": [],
+          "postadresse": {
+            "adresse": [
+              "Eksempelveien 1"
+            ],
+            "kommune": "LIER",
+            "kommunenummer": "3312",
+            "land": "Norge",
+            "landkode": "NO",
+            "postnummer": "3412",
+            "poststed": "LIERSTRANDA"
+          },
+          "registreringsdatoAntallAnsatteEnhetsregisteret": "2026-12-15",
+          "registreringsdatoAntallAnsatteNAVAaregisteret": "2026-12-10",
+          "registreringsdatoEnhetsregisteret": "2000-04-13",
+          "registreringsdatoForetaksregisteret": "2000-04-13",
+          "registreringsdatoMerverdiavgiftsregisteret": "2000-03-01",
+          "registreringsdatoMerverdiavgiftsregisteretEnhetsregisteret": "2000-06-08",
+          "registrertIForetaksregisteret": true,
+          "registrertIFrivillighetsregisteret": false,
+          "registrertIMvaregisteret": true,
+          "registrertIPartiregisteret": false,
+          "registrertIStiftelsesregisteret": false,
+          "respons_klasse": "Enhet",
+          "sisteInnsendteAarsregnskap": "2025",
+          "stiftelsesdato": "2000-03-23",
+          "telefon": "00000000",
+          "underAvvikling": false,
+          "underTvangsavviklingEllerTvangsopplosning": false,
+          "vedtektsdato": "2011-09-13",
+          "vedtektsfestetFormaal": [
+            "Drive dagligvarevirksomhet innenfor Kiwi-kjeden i definert region,",
+            "samt alt som står i forbindelse med dette. Selskapets forvaltning skal",
+            "følge de til enhver tid vedtatte mål og retningslinjer nedfelt i",
+            "Overliggende styringsdokument for Kiwi-konseptet, innenfor det til",
+            "enhver tid geografisk tildelte området. Herunder inngår investeringer",
+            "i aksjer og andre selskaper i den grad dette inngår i realisering av",
+            "ovennevnte formål."
+          ]
+        },
+        {
+          "aktivitet": [
+            "Dagligvarevirksomhet innenfor Kiwi-kjeden i definert region,",
+            "samt alt som står i forbindelse med dette."
+          ],
+          "antallAnsatte": 517,
+          "epostadresse": "post@example.no",
+          "erIKonsern": true,
+          "forretningsadresse": {
+            "adresse": [
+              "Eksempelveien 1"
+            ],
+            "kommune": "LIER",
+            "kommunenummer": "3312",
+            "land": "Norge",
+            "landkode": "NO",
+            "postnummer": "3414",
+            "poststed": "LIERSTRANDA"
+          },
+          "harRegistrertAntallAnsatte": true,
+          "historiskeNavn": [],
+          "institusjonellSektorkode": {
+            "beskrivelse": "Private aksjeselskaper mv.",
+            "kode": "2100"
+          },
+          "kapital": {
+            "antallAksjer": 500,
+            "belop": 500000,
+            "innfortDato": "2006-12-16",
+            "type": "Aksjekapital",
+            "valuta": "NOK"
+          },
+          "konkurs": false,
+          "maalform": "Bokmål",
+          "naeringskode1": {
+            "beskrivelse": "Detaljhandel med bredt vareutvalg med hovedvekt på nærings- og nytelsesmidler",
+            "kode": "47.110"
+          },
+          "navn": "NG KIWI NORD AS",
+          "organisasjonsform": {
+            "beskrivelse": "Aksjeselskap",
+            "kode": "AS"
+          },
+          "organisasjonsnummer": "990648492",
+          "paategninger": [],
+          "postadresse": {
+            "adresse": [
+              "Eksempelveien 1"
+            ],
+            "kommune": "LIER",
+            "kommunenummer": "3312",
+            "land": "Norge",
+            "landkode": "NO",
+            "postnummer": "3412",
+            "poststed": "LIERSTRANDA"
+          },
+          "registreringsdatoAntallAnsatteEnhetsregisteret": "2026-12-15",
+          "registreringsdatoAntallAnsatteNAVAaregisteret": "2026-12-10",
+          "registreringsdatoEnhetsregisteret": "2006-12-16",
+          "registreringsdatoForetaksregisteret": "2006-12-16",
+          "registreringsdatoMerverdiavgiftsregisteret": "2007-09-01",
+          "registreringsdatoMerverdiavgiftsregisteretEnhetsregisteret": "2007-11-24",
+          "registrertIForetaksregisteret": true,
+          "registrertIFrivillighetsregisteret": false,
+          "registrertIMvaregisteret": true,
+          "registrertIPartiregisteret": false,
+          "registrertIStiftelsesregisteret": false,
+          "respons_klasse": "Enhet",
+          "sisteInnsendteAarsregnskap": "2025",
+          "stiftelsesdato": "2006-11-14",
+          "telefon": "00000000",
+          "underAvvikling": false,
+          "underTvangsavviklingEllerTvangsopplosning": false,
+          "vedtektsdato": "2011-09-13",
+          "vedtektsfestetFormaal": [
+            "Dagligvarevirksomhet innenfor Kiwi-kjeden",
+            "i definert region, samt alt som står i forbindelse med dette.",
+            "Selskapets forvaltning skal følge de til enhver tid vedtatte mål og",
+            "retningslinjer nedfelt i Overliggende styringsdokument for",
+            "Kiwi-konseptet, innenfor det til enhver tid geografisk tildelte",
+            "området. Herunder inngår investeringer i aksjer og andre selskaper i",
+            "den grad dette inngår i realisering av ovennevnte formål."
+          ]
+        },
+        {
+          "aktivitet": [
+            "Drive dagligvarevirksomhet innenfor Kiwi-kjeden i definert region."
+          ],
+          "antallAnsatte": 454,
+          "epostadresse": "post@example.no",
+          "erIKonsern": true,
+          "forretningsadresse": {
+            "adresse": [
+              "Eksempelveien 1"
+            ],
+            "kommune": "LIER",
+            "kommunenummer": "3312",
+            "land": "Norge",
+            "landkode": "NO",
+            "postnummer": "3414",
+            "poststed": "LIERSTRANDA"
+          },
+          "harRegistrertAntallAnsatte": true,
+          "historiskeNavn": [
+            {
+              "fraDato": "2004-12-22 20:21:29",
+              "navn": "KIWI SUNNMØRE AS",
+              "tilDato": "2005-06-11 14:41:40"
+            }
+          ],
+          "institusjonellSektorkode": {
+            "beskrivelse": "Private aksjeselskaper mv.",
+            "kode": "2100"
+          },
+          "kapital": {
+            "antallAksjer": 3000,
+            "belop": 4650000,
+            "innfortDato": "2015-09-02",
+            "type": "Aksjekapital",
+            "valuta": "NOK"
+          },
+          "konkurs": false,
+          "maalform": "Bokmål",
+          "naeringskode1": {
+            "beskrivelse": "Detaljhandel med bredt vareutvalg med hovedvekt på nærings- og nytelsesmidler",
+            "kode": "47.110"
+          },
+          "navn": "NG KIWI MØRE AS",
+          "organisasjonsform": {
+            "beskrivelse": "Aksjeselskap",
+            "kode": "AS"
+          },
+          "organisasjonsnummer": "987615311",
+          "paategninger": [],
+          "postadresse": {
+            "adresse": [
+              "Eksempelveien 1"
+            ],
+            "kommune": "LIER",
+            "kommunenummer": "3312",
+            "land": "Norge",
+            "landkode": "NO",
+            "postnummer": "3412",
+            "poststed": "LIERSTRANDA"
+          },
+          "registreringsdatoAntallAnsatteEnhetsregisteret": "2026-12-14",
+          "registreringsdatoAntallAnsatteNAVAaregisteret": "2026-12-10",
+          "registreringsdatoEnhetsregisteret": "2004-12-22",
+          "registreringsdatoForetaksregisteret": "2004-12-22",
+          "registreringsdatoMerverdiavgiftsregisteret": "2005-11-01",
+          "registreringsdatoMerverdiavgiftsregisteretEnhetsregisteret": "2005-12-12",
+          "registrertIForetaksregisteret": true,
+          "registrertIFrivillighetsregisteret": false,
+          "registrertIMvaregisteret": true,
+          "registrertIPartiregisteret": false,
+          "registrertIStiftelsesregisteret": false,
+          "respons_klasse": "Enhet",
+          "sisteInnsendteAarsregnskap": "2025",
+          "stiftelsesdato": "2004-12-08",
+          "telefon": "00000000",
+          "underAvvikling": false,
+          "underTvangsavviklingEllerTvangsopplosning": false,
+          "vedtektsdato": "2015-08-17",
+          "vedtektsfestetFormaal": [
+            "Drive dagligvarevirksomhet innenfor Kiwi-kjeden i definert region,",
+            "samt alt som står i forbindelse med dette. Selskapets forvaltning skal",
+            "følge de til enhver tid vedtatte mål og retningslinjer nedfelt i",
+            "Overliggende styringsdokument for Kiwi-konseptet, innenfor det til",
+            "enhver tid geografisk tildelte området. Herunder inngår investeringer",
+            "i aksjer og andre selskaper i den grad dette inngår i realisering av",
+            "ovennevnte formål."
+          ]
+        },
+        {
+          "aktivitet": [
+            "Drive dagligvarevirksomhet innenfor Kiwi-kjeden i definert region,",
+            "samt alt som står i forbindelse med dette."
+          ],
+          "antallAnsatte": 271,
+          "epostadresse": "post@example.no",
+          "erIKonsern": true,
+          "forretningsadresse": {
+            "adresse": [
+              "Eksempelveien 1"
+            ],
+            "kommune": "LIER",
+            "kommunenummer": "3312",
+            "land": "Norge",
+            "landkode": "NO",
+            "postnummer": "3414",
+            "poststed": "LIERSTRANDA"
+          },
+          "harRegistrertAntallAnsatte": true,
+          "historiskeNavn": [
+            {
+              "fraDato": "2005-01-04 20:14:06",
+              "navn": "KIWI ROMSDAL AS",
+              "tilDato": "2005-06-11 14:56:15"
+            },
+            {
+              "fraDato": "2005-06-11 14:56:15",
+              "navn": "NG KIWI ROMSDAL AS",
+              "tilDato": "2005-11-21 20:22:02"
+            }
+          ],
+          "institusjonellSektorkode": {
+            "beskrivelse": "Private aksjeselskaper mv.",
+            "kode": "2100"
+          },
+          "kapital": {
+            "antallAksjer": 1000,
+            "belop": 1000000,
+            "innfortDato": "2005-06-11",
+            "type": "Aksjekapital",
+            "valuta": "NOK"
+          },
+          "konkurs": false,
+          "maalform": "Bokmål",
+          "naeringskode1": {
+            "beskrivelse": "Detaljhandel med bredt vareutvalg med hovedvekt på nærings- og nytelsesmidler",
+            "kode": "47.110"
+          },
+          "navn": "NG KIWI ROMSDAL OG NORDMØRE AS",
+          "organisasjonsform": {
+            "beskrivelse": "Aksjeselskap",
+            "kode": "AS"
+          },
+          "organisasjonsnummer": "987635924",
+          "paategninger": [],
+          "postadresse": {
+            "adresse": [
+              "Eksempelveien 1"
+            ],
+            "kommune": "LIER",
+            "kommunenummer": "3312",
+            "land": "Norge",
+            "landkode": "NO",
+            "postnummer": "3412",
+            "poststed": "LIERSTRANDA"
+          },
+          "registreringsdatoAntallAnsatteEnhetsregisteret": "2026-12-15",
+          "registreringsdatoAntallAnsatteNAVAaregisteret": "2026-12-10",
+          "registreringsdatoEnhetsregisteret": "2005-01-04",
+          "registreringsdatoForetaksregisteret": "2005-01-04",
+          "registreringsdatoMerverdiavgiftsregisteret": "2004-11-01",
+          "registreringsdatoMerverdiavgiftsregisteretEnhetsregisteret": "2005-01-12",
+          "registrertIForetaksregisteret": true,
+          "registrertIFrivillighetsregisteret": false,
+          "registrertIMvaregisteret": true,
+          "registrertIPartiregisteret": false,
+          "registrertIStiftelsesregisteret": false,
+          "respons_klasse": "Enhet",
+          "sisteInnsendteAarsregnskap": "2025",
+          "stiftelsesdato": "2004-12-13",
+          "telefon": "00000000",
+          "underAvvikling": false,
+          "underTvangsavviklingEllerTvangsopplosning": false,
+          "vedtektsdato": "2011-09-13",
+          "vedtektsfestetFormaal": [
+            "Drive dagligvarevirksomhet innenfor Kiwi-kjeden i definert region,",
+            "samt alt som står i forbindelse med dette. Selskapets forvaltning skal",
+            "følge de til enhver tid vedtatte mål og retningslinjer nedfelt i",
+            "Overliggende styringsdokument for Kiwi-konseptet, innenfor det til",
+            "enhver tid geografisk tildelte området. Herunder inngår investeringer",
+            "i aksjer og andre selskaper i den grad dette inngår i realisering av",
+            "ovennevnte formål."
+          ]
+        },
+        {
+          "aktivitet": [
+            "Levere kjedebaserte fellesfunksjoner for den daglige og operative",
+            "driften av alle butikker tilknyttet Kiwi-konseptet."
+          ],
+          "antallAnsatte": 146,
+          "epostadresse": "post@example.no",
+          "erIKonsern": true,
+          "forretningsadresse": {
+            "adresse": [
+              "Eksempelveien 1"
+            ],
+            "kommune": "LIER",
+            "kommunenummer": "3312",
+            "land": "Norge",
+            "landkode": "NO",
+            "postnummer": "3414",
+            "poststed": "LIERSTRANDA"
+          },
+          "harRegistrertAntallAnsatte": true,
+          "historiskeNavn": [
+            {
+              "fraDato": "2002-11-25 13:51:01",
+              "navn": "STARTFASE 85 AS",
+              "tilDato": "2003-06-26 23:32:04"
+            }
+          ],
+          "institusjonellSektorkode": {
+            "beskrivelse": "Private aksjeselskaper mv.",
+            "kode": "2100"
+          },
+          "kapital": {
+            "antallAksjer": 10000,
+            "belop": 10000000,
+            "innfortDato": "2004-12-09",
+            "type": "Aksjekapital",
+            "valuta": "NOK"
+          },
+          "konkurs": false,
+          "maalform": "Bokmål",
+          "naeringskode1": {
+            "beskrivelse": "Annen forretningsmessig tjenesteyting ikke nevnt annet sted",
+            "kode": "82.990"
+          },
+          "navn": "KIWI MINIDRIFT AS",
+          "organisasjonsform": {
+            "beskrivelse": "Aksjeselskap",
+            "kode": "AS"
+          },
+          "organisasjonsnummer": "985131406",
+          "paategninger": [],
+          "postadresse": {
+            "adresse": [
+              "Eksempelveien 1"
+            ],
+            "kommune": "LIER",
+            "kommunenummer": "3312",
+            "land": "Norge",
+            "landkode": "NO",
+            "postnummer": "3412",
+            "poststed": "LIERSTRANDA"
+          },
+          "registreringsdatoAntallAnsatteEnhetsregisteret": "2026-12-15",
+          "registreringsdatoAntallAnsatteNAVAaregisteret": "2026-12-10",
+          "registreringsdatoEnhetsregisteret": "2002-11-25",
+          "registreringsdatoForetaksregisteret": "2002-11-25",
+          "registreringsdatoMerverdiavgiftsregisteret": "2003-07-01",
+          "registreringsdatoMerverdiavgiftsregisteretEnhetsregisteret": "2003-08-19",
+          "registrertIForetaksregisteret": true,
+          "registrertIFrivillighetsregisteret": false,
+          "registrertIMvaregisteret": true,
+          "registrertIPartiregisteret": false,
+          "registrertIStiftelsesregisteret": false,
+          "respons_klasse": "Enhet",
+          "sisteInnsendteAarsregnskap": "2025",
+          "stiftelsesdato": "2002-11-12",
+          "underAvvikling": false,
+          "underTvangsavviklingEllerTvangsopplosning": false,
+          "vedtektsdato": "2011-09-13",
+          "vedtektsfestetFormaal": [
+            "Levere kjedebaserte fellesfunksjoner for den daglige og operative",
+            "driften av alle butikker tilknyttet Kiwi-konseptet, i samsvar med de",
+            "mål og retningslinjer som til enhver tid er vedtatt og gjeldene samt",
+            "nedfelt i Overliggende styringsdokument for Kiwi-konseptet."
+          ]
+        },
+        {
+          "aktivitet": [
+            "Å drive catering, salg av mat og drikke og annet som naturlig hører",
+            "sammen med dette, samt investering i andre selskaper."
+          ],
+          "antallAnsatte": 10,
+          "erIKonsern": false,
+          "forretningsadresse": {
+            "adresse": [
+              "Eksempelveien 1"
+            ],
+            "kommune": "SØR-VARANGER",
+            "kommunenummer": "5605",
+            "land": "Norge",
+            "landkode": "NO",
+            "postnummer": "9910",
+            "poststed": "BJØRNEVATN"
+          },
+          "fravalgRevisjonBeslutningsDato": "2023-09-25",
+          "fravalgRevisjonDato": "2023-10-10",
+          "harRegistrertAntallAnsatte": true,
+          "historiskeNavn": [],
+          "institusjonellSektorkode": {
+            "beskrivelse": "Private aksjeselskaper mv.",
+            "kode": "2100"
+          },
+          "kapital": {
+            "antallAksjer": 60,
+            "belop": 60000,
+            "innfortDato": "2016-11-28",
+            "type": "Aksjekapital",
+            "valuta": "NOK"
+          },
+          "konkurs": false,
+          "maalform": "Bokmål",
+          "naeringskode1": {
+            "beskrivelse": "Catering for arrangementer",
+            "kode": "56.210"
+          },
+          "navn": "KIWI KAFE & PUB AS",
+          "organisasjonsform": {
+            "beskrivelse": "Aksjeselskap",
+            "kode": "AS"
+          },
+          "organisasjonsnummer": "918103961",
+          "paategninger": [],
+          "postadresse": {
+            "adresse": [
+              "Eksempelveien 1"
+            ],
+            "kommune": "SØR-VARANGER",
+            "kommunenummer": "5605",
+            "land": "Norge",
+            "landkode": "NO",
+            "postnummer": "9910",
+            "poststed": "BJØRNEVATN"
+          },
+          "registreringsdatoAntallAnsatteEnhetsregisteret": "2026-12-14",
+          "registreringsdatoAntallAnsatteNAVAaregisteret": "2026-12-10",
+          "registreringsdatoEnhetsregisteret": "2016-11-28",
+          "registreringsdatoForetaksregisteret": "2016-11-28",
+          "registreringsdatoMerverdiavgiftsregisteret": "2017-01-01",
+          "registreringsdatoMerverdiavgiftsregisteretEnhetsregisteret": "2017-04-18",
+          "registrertIForetaksregisteret": true,
+          "registrertIFrivillighetsregisteret": false,
+          "registrertIMvaregisteret": true,
+          "registrertIPartiregisteret": false,
+          "registrertIStiftelsesregisteret": false,
+          "respons_klasse": "Enhet",
+          "sisteInnsendteAarsregnskap": "2025",
+          "stiftelsesdato": "2016-11-01",
+          "telefon": "00000000",
+          "underAvvikling": false,
+          "underTvangsavviklingEllerTvangsopplosning": false,
+          "vedtektsdato": "2016-11-01",
+          "vedtektsfestetFormaal": [
+            "Å drive catering, salg av mat og drikke og annet som naturlig hører",
+            "sammen med dette, samt investering i andre selskaper."
+          ]
+        },
+        {
+          "aktivitet": [
+            "Drive utvekslingsprogram, og kultur og språkreiser for elever på",
+            "videregående skole."
+          ],
+          "erIKonsern": false,
+          "forretningsadresse": {
+            "adresse": [
+              "Eksempelveien 1"
+            ],
+            "kommune": "TROMSØ",
+            "kommunenummer": "5501",
+            "land": "Norge",
+            "landkode": "NO",
+            "postnummer": "9007",
+            "poststed": "TROMSØ"
+          },
+          "fravalgRevisjonBeslutningsDato": "2024-11-11",
+          "fravalgRevisjonDato": "2024-11-21",
+          "harRegistrertAntallAnsatte": false,
+          "historiskeNavn": [],
+          "institusjonellSektorkode": {
+            "beskrivelse": "Private aksjeselskaper mv.",
+            "kode": "2100"
+          },
+          "kapital": {
+            "antallAksjer": 3000,
+            "belop": 30000,
+            "innfortDato": "2024-11-21",
+            "type": "Aksjekapital",
+            "valuta": "NOK"
+          },
+          "konkurs": false,
+          "maalform": "Bokmål",
+          "naeringskode1": {
+            "beskrivelse": "Andre tjenester tilknyttet undervisning ikke nevnt annet sted",
+            "kode": "85.699"
+          },
+          "navn": "ARCTIC KIWI EXCHANGE AS",
+          "organisasjonsform": {
+            "beskrivelse": "Aksjeselskap",
+            "kode": "AS"
+          },
+          "organisasjonsnummer": "934516079",
+          "paategninger": [],
+          "registreringsdatoEnhetsregisteret": "2024-11-21",
+          "registreringsdatoForetaksregisteret": "2024-11-21",
+          "registrertIForetaksregisteret": true,
+          "registrertIFrivillighetsregisteret": false,
+          "registrertIMvaregisteret": false,
+          "registrertIPartiregisteret": false,
+          "registrertIStiftelsesregisteret": false,
+          "respons_klasse": "Enhet",
+          "sisteInnsendteAarsregnskap": "2024",
+          "stiftelsesdato": "2024-11-11",
+          "underAvvikling": true,
+          "underAvviklingDato": "2025-11-07",
+          "underTvangsavviklingEllerTvangsopplosning": false,
+          "vedtektsdato": "2024-11-11",
+          "vedtektsfestetFormaal": [
+            "Organisere og drive utvekslingsprogram for elever på videregående",
+            "skole."
+          ]
+        },
+        {
+          "aktivitet": [
+            "Eierseksjonssameie."
+          ],
+          "erIKonsern": false,
+          "forretningsadresse": {
+            "adresse": [
+              "Eksempelveien 1"
+            ],
+            "kommune": "STRAND",
+            "kommunenummer": "1130",
+            "land": "Norge",
+            "landkode": "NO",
+            "postnummer": "4120",
+            "poststed": "TAU"
+          },
+          "harRegistrertAntallAnsatte": false,
+          "historiskeNavn": [],
+          "konkurs": false,
+          "maalform": "Bokmål",
+          "naeringskode1": {
+            "beskrivelse": "Aktiviteter i borettslag og boligsameier",
+            "kode": "97.001"
+          },
+          "navn": "BOLIGSAMEIET KIWI TAU",
+          "organisasjonsform": {
+            "beskrivelse": "Eierseksjonssameie",
+            "kode": "ESEK"
+          },
+          "organisasjonsnummer": "990972087",
+          "paategninger": [],
+          "registreringsdatoEnhetsregisteret": "2007-03-31",
+          "registreringsdatoForetaksregisteret": "2007-03-31",
+          "registrertIForetaksregisteret": true,
+          "registrertIFrivillighetsregisteret": false,
+          "registrertIMvaregisteret": false,
+          "registrertIPartiregisteret": false,
+          "registrertIStiftelsesregisteret": false,
+          "respons_klasse": "Enhet",
+          "stiftelsesdato": "2005-11-22",
+          "underAvvikling": false,
+          "underTvangsavviklingEllerTvangsopplosning": false,
+          "vedtektsdato": "2009-04-22",
+          "vedtektsfestetFormaal": [
+            "Ivareta sameiernes fellesinteresser og administrasjon av eiendommen",
+            "Gnr. 16 bnr. 240 i Strand kommune."
+          ]
+        },
+        {
+          "aktivitet": [
+            "Eksempelaktivitet."
+          ],
+          "erIKonsern": false,
+          "forretningsadresse": {
+            "adresse": [
+              "Eksempelveien 1"
+            ],
+            "kommune": "GRIMSTAD",
+            "kommunenummer": "4202",
+            "land": "Norge",
+            "landkode": "NO",
+            "postnummer": "4879",
+            "poststed": "GRIMSTAD"
+          },
+          "harRegistrertAntallAnsatte": false,
+          "historiskeNavn": [],
+          "institusjonellSektorkode": {
+            "beskrivelse": "Personlig næringsdrivende",
+            "kode": "8200"
+          },
+          "konkurs": false,
+          "maalform": "Bokmål",
+          "naeringskode1": {
+            "beskrivelse": "Byggeteknisk konsulentvirksomhet",
+            "kode": "71.121"
+          },
+          "navn": "EKSEMPEL ENK",
+          "organisasjonsform": {
+            "beskrivelse": "Enkeltpersonforetak",
+            "kode": "ENK"
+          },
+          "organisasjonsnummer": "999999999",
+          "paategninger": [],
+          "registreringsdatoEnhetsregisteret": "2016-05-28",
+          "registrertIForetaksregisteret": false,
+          "registrertIFrivillighetsregisteret": false,
+          "registrertIMvaregisteret": false,
+          "registrertIPartiregisteret": false,
+          "registrertIStiftelsesregisteret": false,
+          "respons_klasse": "Enhet",
+          "underAvvikling": false,
+          "underTvangsavviklingEllerTvangsopplosning": false
+        },
+        {
+          "aktivitet": [
+            "Eierseksjonssameie."
+          ],
+          "erIKonsern": false,
+          "forretningsadresse": {
+            "adresse": [
+              "Eksempelveien 1"
+            ],
+            "kommune": "HVALER",
+            "kommunenummer": "3110",
+            "land": "Norge",
+            "landkode": "NO",
+            "postnummer": "1680",
+            "poststed": "SKJÆRHALDEN"
+          },
+          "harRegistrertAntallAnsatte": false,
+          "historiskeNavn": [],
+          "konkurs": false,
+          "maalform": "Bokmål",
+          "naeringskode1": {
+            "beskrivelse": "Aktiviteter i borettslag og boligsameier",
+            "kode": "97.001"
+          },
+          "navn": "SAMEIET KIWIBYGGET",
+          "organisasjonsform": {
+            "beskrivelse": "Eierseksjonssameie",
+            "kode": "ESEK"
+          },
+          "organisasjonsnummer": "928039293",
+          "paategninger": [],
+          "registreringsdatoEnhetsregisteret": "2022-03-07",
+          "registreringsdatoForetaksregisteret": "2022-03-07",
+          "registrertIForetaksregisteret": true,
+          "registrertIFrivillighetsregisteret": false,
+          "registrertIMvaregisteret": false,
+          "registrertIPartiregisteret": false,
+          "registrertIStiftelsesregisteret": false,
+          "respons_klasse": "Enhet",
+          "stiftelsesdato": "2003-06-10",
+          "underAvvikling": false,
+          "underTvangsavviklingEllerTvangsopplosning": false,
+          "vedtektsdato": "2021-05-19",
+          "vedtektsfestetFormaal": [
+            "Eierseksjonssameie."
+          ]
+        },
+        {
+          "aktivitet": [
+            "Eierseksjonssameie"
+          ],
+          "epostadresse": "post@example.no",
+          "erIKonsern": false,
+          "forretningsadresse": {
+            "adresse": [
+              "Eksempelveien 1"
+            ],
+            "kommune": "BERGEN",
+            "kommunenummer": "4601",
+            "land": "Norge",
+            "landkode": "NO",
+            "postnummer": "5262",
+            "poststed": "ARNATVEIT"
+          },
+          "harRegistrertAntallAnsatte": false,
+          "historiskeNavn": [],
+          "konkurs": false,
+          "maalform": "Nynorsk",
+          "mobil": "00000000",
+          "naeringskode1": {
+            "beskrivelse": "Aktiviteter i borettslag og boligsameier",
+            "kode": "97.001"
+          },
+          "navn": "STØLSVEGEN SAMEIE KIWIKRYSSET",
+          "organisasjonsform": {
+            "beskrivelse": "Eierseksjonssameie",
+            "kode": "ESEK"
+          },
+          "organisasjonsnummer": "931652192",
+          "paategninger": [],
+          "registreringsdatoEnhetsregisteret": "2023-08-09",
+          "registrertIForetaksregisteret": false,
+          "registrertIFrivillighetsregisteret": false,
+          "registrertIMvaregisteret": false,
+          "registrertIPartiregisteret": false,
+          "registrertIStiftelsesregisteret": false,
+          "respons_klasse": "Enhet",
+          "stiftelsesdato": "2010-11-23",
+          "underAvvikling": false,
+          "underTvangsavviklingEllerTvangsopplosning": false
+        },
+        {
+          "aktivitet": [
+            "Opplæring lærlinger."
+          ],
+          "epostadresse": "post@example.no",
+          "erIKonsern": true,
+          "forretningsadresse": {
+            "adresse": [
+              "Eksempelveien 1"
+            ],
+            "kommune": "LIER",
+            "kommunenummer": "3312",
+            "land": "Norge",
+            "landkode": "NO",
+            "postnummer": "3414",
+            "poststed": "LIERSTRANDA"
+          },
+          "fravalgRevisjonBeslutningsDato": "2025-11-06",
+          "fravalgRevisjonDato": "2025-12-19",
+          "harRegistrertAntallAnsatte": false,
+          "historiskeNavn": [
+            {
+              "fraDato": "2025-12-19 13:17:48",
+              "navn": "NG TOMT 14 AS",
+              "tilDato": "2026-05-23 12:29:33"
+            }
+          ],
+          "institusjonellSektorkode": {
+            "beskrivelse": "Private aksjeselskaper mv.",
+            "kode": "2100"
+          },
+          "kapital": {
+            "antallAksjer": 100,
+            "belop": 30000,
+            "innfortDato": "2025-12-19",
+            "type": "Aksjekapital",
+            "valuta": "NOK"
+          },
+          "konkurs": false,
+          "maalform": "Bokmål",
+          "naeringskode1": {
+            "beskrivelse": "Annen undervisning ellers",
+            "kode": "85.597"
+          },
+          "navn": "KIWISKOLEN AS",
+          "organisasjonsform": {
+            "beskrivelse": "Aksjeselskap",
+            "kode": "AS"
+          },
+          "organisasjonsnummer": "936859585",
+          "paategninger": [],
+          "postadresse": {
+            "adresse": [
+              "Eksempelveien 1"
+            ],
+            "kommune": "LIER",
+            "kommunenummer": "3312",
+            "land": "Norge",
+            "landkode": "NO",
+            "postnummer": "3412",
+            "poststed": "LIERSTRANDA"
+          },
+          "registreringsdatoEnhetsregisteret": "2025-12-19",
+          "registreringsdatoForetaksregisteret": "2025-12-19",
+          "registrertIForetaksregisteret": true,
+          "registrertIFrivillighetsregisteret": false,
+          "registrertIMvaregisteret": false,
+          "registrertIPartiregisteret": false,
+          "registrertIStiftelsesregisteret": false,
+          "respons_klasse": "Enhet",
+          "sisteInnsendteAarsregnskap": "2025",
+          "stiftelsesdato": "2025-11-06",
+          "telefon": "00000000",
+          "underAvvikling": false,
+          "underTvangsavviklingEllerTvangsopplosning": false,
+          "vedtektsdato": "2026-09-30",
+          "vedtektsfestetFormaal": [
+            "KIWIskolen AS sitt formål er å være samarbeidsorgan for lærebedrifter",
+            "og tilby selvstendige lærebedrifter bistand knyttet til deres",
+            "lærlinger, lærekandidater og praksiskandidater. Virksomheten er",
+            "underlagt opplæringsloven. Foretaket skal, med henvisning til",
+            "opplæringsloven og tilhørende forskrifter: * bistå lærebedrifter i det",
+            "praktiske og administrative arbeidet knyttet til opplæring, * støtte",
+            "lærebedriftene i gjennomføring, kvalitetssikring og organiseringen av",
+            "opplæringen, * bidra til god fag- og yrkesopplæring i tråd med",
+            "nasjonale krav og retningslinjer."
+          ]
+        }
+      ]
+    },
+    "page": {
+      "number": 0,
+      "size": 20,
+      "totalElements": 23,
+      "totalPages": 2
+    }
+  }
+}

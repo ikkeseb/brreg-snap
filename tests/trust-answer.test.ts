@@ -4,6 +4,7 @@ import {
   deriveAnswer,
   MISMATCH_HEADLINE,
   NO_WARNINGS_HEADLINE,
+  SITE_NOT_JUDGED,
   type AnswerInput,
 } from '../src/lib/trust/answer.js';
 import { deriveEndringer } from '../src/lib/trust/endringer.js';
@@ -74,13 +75,14 @@ describe('deriveAnswer — headline and tone', () => {
     [
       'live Equinor on its registered site',
       { enhet: equinorEnhet, kobling: kobling('registered') },
-      { tone: 'ok', headline: NO_WARNINGS_HEADLINE },
+      // On a site the answer says what it is not about.
+      { tone: 'ok', headline: NO_WARNINGS_HEADLINE, supporting: SITE_NOT_JUDGED },
     ],
     ...(['site-claims', 'chosen', 'directory', 'registered'] as const).map(
-      (kind): [string, Case, { tone: string; headline: string }] => [
+      (kind): [string, Case, { tone: string; headline: string; supporting: string }] => [
         `kobling ${kind} is no finding`,
         { enhet: PLAIN, kobling: kobling(kind) },
-        { tone: 'ok', headline: NO_WARNINGS_HEADLINE },
+        { tone: 'ok', headline: NO_WARNINGS_HEADLINE, supporting: SITE_NOT_JUDGED },
       ],
     ),
 
@@ -376,6 +378,6 @@ describe('deriveAnswer — endringer never raise the tone', () => {
     });
     expect(endringer.map((e) => e.kind)).toEqual(['styre']);
     const a = answer({ enhet, roller, kobling: kobling('registered') });
-    expect(a).toEqual({ tone: 'ok', headline: NO_WARNINGS_HEADLINE, findings: [] });
+    expect(a).toMatchObject({ tone: 'ok', headline: NO_WARNINGS_HEADLINE, findings: [] });
   });
 });

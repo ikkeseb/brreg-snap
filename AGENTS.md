@@ -72,13 +72,14 @@ do nothing elsewhere.
 
 ```bash
 pnpm verify:fast                # pre-push: typecheck, lint, test
-pnpm verify                     # the full gate (CI, release.yml): verify:fast, check:docs, both builds, verify:dist, lint:ext
+pnpm verify                     # the full gate (CI, release.yml): verify:fast, check:docs, both builds, verify:dist, lint:ext, the web page's build
 pnpm exec vitest run tests/orgnr.test.ts                                 # one file
 pnpm exec vitest run -t "rejects numbers whose check digit would be 10"  # one test
 pnpm smoke                      # Playwright: harness states x widths x themes + a real Chromium load (toolbar click, popup, side panel); not in the gate (CI runs it); once: pnpm exec playwright install chromium
 pnpm smoke:record               # re-record tests/e2e/fixtures/ from the live API; review the diff
 pnpm test:live                  # live brreg canary: API contracts + resolver corpus (network; not in the gate)
 pnpm preview                    # the built pages in a plain tab against the live API (scripts/preview/README.md)
+pnpm preview:web                # the phone page (src/web/), built and served with its own headers
 pnpm icons                      # brand masters → public/icons/ + the in-UI mark + the hash lock (assets/brand/README.md); needs the smoke's Chromium
 pnpm dev                        # the real extension in a Firefox profile (dev:chrome for Chromium)
 pnpm release X.Y.Z [--dry-run]  # then --tag; docs/release.md
@@ -93,8 +94,10 @@ the Windows Chrome and loses its debugging pipe); the Chromium real
 load there is `pnpm smoke` or `dist-chrome/` loaded unpacked in the
 Windows Chrome.
 
-One source tree, two targets (`--mode firefox|chrome` → `dist-firefox/`,
-`dist-chrome/`): only the manifest and the compiler target differ at
+One source tree, two extension targets (`--mode firefox|chrome` →
+`dist-firefox/`, `dist-chrome/`) and a web page for phones
+(`pnpm build:web` → `dist-web/`, `docs/notes/web.md`). Between the two
+extensions only the manifest and the compiler target differ at
 build time (`docs/notes/build.md` § dual-browser-build), and engine
 differences are runtime checks (`docs/notes/platform.md`). Store
 uploads are the CI release artifacts only; `.gitattributes` forces LF
@@ -118,6 +121,7 @@ note before changing what it covers.
 | Trust view: answer priority, signals (deadline-aware regnskap, rekonstruksjon, NUF), merknader (påtegninger), endringer + the change feed | `src/lib/trust/*.ts`, `src/lib/brreg-endringer.ts`, `company-load.ts` | `docs/notes/trust.md`             |
 | Stores: store-status probe + verdict rules, what AMO/CWS change in a package; listing text lives in `docs/amo-submission.md` / `docs/cws-submission.md` (the kit renders from their anchors) | `scripts/store-status.mjs`, `scripts/lib/store-status.mjs`, `.github/workflows/store-status.yml` | `docs/notes/stores.md`            |
 | UI system: the loudness rule, tokens + type scale, font + CSP, the component inventory (module → API → markup), the a11y contract, the popup's 600 px budget, the Økonomi trend, design decisions, the panel's search view + compact head + tab landing, the badge rule, the welcome page, the brand mark + icon pipeline | `src/styles/brreg.css`, `src/lib/view/{trust-view,dossier-view,trend,copy}.ts`, `src/lib/view/components/*.ts`, `src/popup/views.ts`, `src/details/{painter,tabs}.ts`, `src/welcome/`, `scripts/generate-icons.mjs`, `src/lib/view/mark-data.ts`, `assets/brand/` | `docs/notes/ui.md`                |
+| The web page for phones: the panel's controller and painter behind a front page, reading a paste, where a link goes, fragment addresses, no figures, service worker + share target | `src/web/`, `vite.web.config.ts`, `public/web/`, `scripts/serve-web.mjs` | `docs/notes/web.md`               |
 
 UI work starts in `docs/notes/ui.md`. Three rules bite most often:
 a new user-facing string goes in `src/lib/view/copy.ts` (standing
