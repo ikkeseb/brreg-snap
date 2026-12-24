@@ -302,9 +302,11 @@ and nothing at all for words in another order or most typos.
 
 So `searchByName` (`src/lib/name-search.ts`), behind every search field,
 asks for the 20 largest and orders them itself: names that begin with
-the query, names that have it further in, the rest, by employees within
-each. When ten begin with it, that is the answer. If not it asks a
-second time, in brreg's own order, for the small ones and the typos.
+the query, names that have it further in, names with the words in
+another order, the rest, by employees within each. When ten begin with
+it, that is the answer. If not it asks a second time, in brreg's own
+order, for the small ones and the typos, and the look-alikes of the
+first answer are dropped.
 Measured 2026-12-24 on 20 queries: one request for telenor, dnb and
 sparebank 1, two for the others.
 

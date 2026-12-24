@@ -19,13 +19,14 @@ function words(text: string): string {
   return (text.normalize('NFC').toLocaleLowerCase('nb').match(/[\p{L}\p{N}]+/gu) ?? []).join(' ');
 }
 
-// 0: the name begins with the query. 1: it has it further in. 2: neither
-// (a near miss, or the words in another order). Whole words, so TINDE is
-// no match for «tin».
-function placeOf(name: string, query: string): 0 | 1 | 2 {
+// 0: the name begins with the query. 1: it has it further in. 2: it has
+// all the words, in another order. 3: a near miss. Whole words, so TINDE
+// is a near miss for «tin».
+function placeOf(name: string, query: string): 0 | 1 | 2 | 3 {
   const padded = ` ${words(name)} `;
   if (padded.startsWith(` ${query} `)) return 0;
-  return padded.includes(` ${query} `) ? 1 : 2;
+  if (padded.includes(` ${query} `)) return 1;
+  return query.split(' ').every((word) => padded.includes(` ${word} `)) ? 2 : 3;
 }
 
 // Place first, then employees; equals keep the order they came in. Few
@@ -65,5 +66,8 @@ export async function searchByName(
   const closest = await searchEnheterWithParams(
     new URLSearchParams({ navn: query, size: String(RESULT_SIZE) }),
   );
-  return rankByName([...closest, ...largest], query).slice(0, RESULT_SIZE);
+  // The near misses are brreg's closest, never the largest look-alikes:
+  // those would push out the one the typo meant.
+  const named = largest.filter((hit) => placeOf(hit.navn, q) < 2);
+  return rankByName([...closest, ...named], query).slice(0, RESULT_SIZE);
 }

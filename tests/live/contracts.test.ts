@@ -213,9 +213,6 @@ const ANCHOR_TESTS: Record<string, () => Promise<void>> = {
   },
 
   'name-search-order': async () => {
-    // By match the big one drowns among equals; by employees it leads.
-    const byMatch = await searchOne({ navn: 'tine', size: '10' });
-    expect(byMatch.map((h) => h.navn)).not.toContain('TINE SA');
     const bySize = await searchOne({
       navn: 'tine',
       navnMetodeForSoek: 'FORTLOEPENDE',

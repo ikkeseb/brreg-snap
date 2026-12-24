@@ -96,6 +96,9 @@ const company = (navn: string, antallAnsatte?: number): SearchHit => ({
   ...(antallAnsatte === undefined ? {} : { antallAnsatte }),
 });
 
+const names = (rows: Iterable<Element>): (string | undefined)[] =>
+  [...rows].map((row) => row.querySelector('b')?.textContent?.replace(/\u00a0/g, ' '));
+
 function fetchedUrls(): string[] {
   return fetchMock.mock.calls.map(([u]) => String(u));
 }
@@ -236,15 +239,25 @@ describe('manual search', () => {
     });
     const { type, hits } = setup();
     await type('tine');
-    await vi.waitFor(() => expect(hits()).toHaveLength(6));
-    expect(hits().map((b) => b.querySelector('b')?.textContent?.replace(/\u00a0/g, ' '))).toEqual([
+    await vi.waitFor(() => expect(hits()).toHaveLength(5));
+    expect(names(hits())).toEqual([
       'TINE SA',
       'TINE HEDSTEN AS',
       'TINE BERGLI',
       'SENIORKLUBBEN TINE',
-      'TINDE HYTTER AS',
       'TINEJOSSI',
     ]);
+  });
+
+  it('finds the words in another order before a larger company with one of them', async () => {
+    routeBrreg({
+      [bySize('norge+telenor')]: () => json({}),
+      [byMatch('norge+telenor')]: () =>
+        json({ _embedded: { enheter: [company('TELENOR ASA', 9000), company('TELENOR NORGE AS', 2737)] } }),
+    });
+    const { type, hits } = setup();
+    await type('norge telenor');
+    await vi.waitFor(() => expect(names(hits())).toEqual(['TELENOR NORGE AS', 'TELENOR ASA']));
   });
 
   it('asks brreg once when the largest fill the list', async () => {
@@ -269,7 +282,7 @@ describe('manual search', () => {
 
   it('search() prefills the input and searches at once (selection lookup)', async () => {
     routeBrreg({
-      [bySize('Kiwi+Norge')]: () => json({ _embedded: { enheter: [enhetDnb] } }),
+      [bySize('Kiwi+Norge')]: () => json({ _embedded: { enheter: [company('KIWI NORGE AS')] } }),
       [byMatch('Kiwi+Norge')]: () => json({}),
     });
     const { inputEl, controller, hits } = setup();

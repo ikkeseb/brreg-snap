@@ -334,6 +334,11 @@
 /* ok is not a band: no tint, no tone rule, a divider in the opening-rule
    weight and the green seal. Only warn and danger carry colour as a field. */
 .answer--ok { --tone: var(--ok); background: none; border-top: 1px solid var(--rule-ink); padding-top: 13px; }
+/* The popup pays for the line about the site with air, not with the
+   regnskap row's money (ui.md § popup-budget). */
+.app--popup .answer--ok { margin-top: 12px; padding: 10px var(--gut) 4px; }
+.app--popup .answer--ok .answer__support { margin-top: 1px; }
+.app--popup .answer--ok + .ledger { margin-top: 6px; }
 .answer--warn { --tone: var(--warn); --tint: 12%; border-top-width: 4px; padding-top: 12px; padding-bottom: 14px; }
 .answer__seal {
   width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center;

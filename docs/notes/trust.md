@@ -37,10 +37,11 @@ returns one headline, in this order of precedence:
    it is the headline. Two or more → «<n> ting å merke seg», with the
    first as the supporting line.
 4. Otherwise **ok**: «Ingen varsler om selskapet», `findings: []`. With a
-   site on screen (a kobling) the supporting line is «Det sier ikke om
-   nettstedet er trygt.» Someone new to it read the green seal over
-   «Ingen varsler i registeret» as a safe website, and the register knows
-   nothing about that.
+   site on screen (a kobling, or a manual pick over a site: the view adds
+   it) the supporting line is «Registeret vurderer ikke nettstedet.»
+   Someone new to it read the green seal over «Ingen varsler i
+   registeret» as a safe website, and the register knows nothing about
+   that.
 
 `findings` lists every warn/danger finding in that order (danger status,
 mismatch, then the warns). Alder and regnskap findings follow the

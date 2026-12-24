@@ -27,7 +27,7 @@ import type { Answer, Finding, Kobling, Merknad, Signal } from './types.js';
 // About the company, in so many words: next to a green seal «Ingen
 // varsler i registeret» was read as «this website is safe».
 export const NO_WARNINGS_HEADLINE = 'Ingen varsler om selskapet';
-export const SITE_NOT_JUDGED = 'Det sier ikke om nettstedet er trygt.';
+export const SITE_NOT_JUDGED = 'Registeret vurderer ikke nettstedet.';
 // The mismatch headline in parts, so the view can set the key word in
 // red while the DOM stays one sentence (stampOf in view/trust-view.ts).
 export const MISMATCH_PARTS = { pre: 'Nettstedet er', word: 'ikke koblet', rest: 'til selskapet' } as const;

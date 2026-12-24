@@ -348,8 +348,8 @@ export const COPY = {
     lead: 'brreg-snap finner bedriften bak nettsiden du er på og henter det viktigste fra Brønnøysundregistrene: org.nr, status, ledelse, regnskap, konsern og eventuelle varsler.',
     // The two fictional examples; the tag says so on the card itself.
     exampleTag: 'Oppdiktet eksempel',
-    calm: 'Rolig når alt er i orden',
-    loud: 'Tydelig når det ikke er det',
+    calm: 'Rolig når selskapet ikke har varsler',
+    loud: 'Tydelig når det har det',
     waysHead: 'Tre måter å slå opp',
     toolbarHead: 'Knappen i verktøylinjen',
     toolbarChrome: 'Fest den først: klikk puslespillbrikken øverst til høyre og trykk nålen ved brreg-snap.',
