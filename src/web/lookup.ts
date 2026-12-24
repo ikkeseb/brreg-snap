@@ -105,6 +105,10 @@ function linksIn(text: string): { urls: string[]; broken: boolean } {
   const addWhole = (word: string): void => {
     const from = word.search(BARE_START);
     if (from < 0) return;
+    if (word.slice(from).search(/[/?#\\]|$/) > LINK_MAX) {
+      broken = true;
+      return;
+    }
     const rest = `https://${word.slice(from, from + LINK_MAX)}`;
     const url = asUrl(rest.slice(0, linkLength(rest)).replace(TRAILING, ''));
     const site = url && readAddress(url)?.site;
@@ -122,6 +126,7 @@ function linksIn(text: string): { urls: string[]; broken: boolean } {
       let stop = -1;
       let lastAt = -1;
       let loose = -1;
+      let skipped = false;
       for (let m = BARE.exec(word); m; m = BARE.exec(word)) {
         const [, host = '', tld = '', path = ''] = m;
         const end = BARE.lastIndex;
@@ -132,6 +137,7 @@ function linksIn(text: string): { urls: string[]; broken: boolean } {
           lastAt = word.lastIndexOf('@', stop);
         }
         if (lastAt >= hostEnd) {
+          skipped = true;
           BARE.lastIndex = lastAt;
           continue;
         }
@@ -144,7 +150,9 @@ function linksIn(text: string): { urls: string[]; broken: boolean } {
         if (!path && (loose < stop || !HOST_ENDS.test(word.slice(end)))) {
           const rest = `https://${word.slice(m.index, m.index + LINK_MAX)}`;
           const used = linkLength(rest);
-          const whole = asUrl(rest.slice(0, used).replace(TRAILING, ''));
+          // A host part longer than that was cut, and names nothing.
+          const cut = stop - m.index > LINK_MAX;
+          const whole = cut ? undefined : asUrl(rest.slice(0, used).replace(TRAILING, ''));
           if (whole) {
             urls.push(whole);
             BARE.lastIndex = Math.max(end, m.index + used - 'https://'.length);
@@ -154,8 +162,10 @@ function linksIn(text: string): { urls: string[]; broken: boolean } {
           // The word is no link as a whole, but its start may be one, and
           // so may what comes after it.
           const start = HOST_ENDS.test(word.slice(end)) ? asUrl(`https://${host}`) : undefined;
-          if (start && !hosts.has(host)) urls.push(start);
-          hosts.add(host);
+          if (start && !hosts.has(host)) {
+            urls.push(start);
+            hosts.add(host);
+          }
           continue;
         }
         if (!alone && !COMMON_TLD.test(tld) && !/^[/\\]/.test(path)) continue;
@@ -166,7 +176,7 @@ function linksIn(text: string): { urls: string[]; broken: boolean } {
         const url = asUrl(`https://${host}${path.replace(TRAILING, '')}`);
         if (url) urls.push(withPosed(url, word.slice(0, m.index), path, alone));
       }
-      if (urls.length > before) addWhole(word);
+      if (urls.length > before || skipped) addWhole(word);
     }
   };
 
