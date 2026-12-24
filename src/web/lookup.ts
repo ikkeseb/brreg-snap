@@ -93,9 +93,10 @@ function withPosed(url: string, before: string, path: string, alone: boolean): s
 
 // Every link in the text, in order. Nothing is skipped: what is left of a
 // word after its link is read again, or a second link could hide there.
-function linksIn(text: string): { urls: string[]; broken: boolean } {
+function linksIn(text: string): { urls: string[]; broken: boolean; padded: boolean } {
   const urls: string[] = [];
   let broken = false;
+  let padded = false;
   const alone = !/\s/.test(text);
   const isName = !alone && COMPANY_FORM.test(text) && text.split(/\s+/).length <= 4;
 
@@ -105,10 +106,6 @@ function linksIn(text: string): { urls: string[]; broken: boolean } {
   const addWhole = (word: string): void => {
     const from = word.search(BARE_START);
     if (from < 0) return;
-    if (word.slice(from).search(/[/?#\\]|$/) > LINK_MAX) {
-      broken = true;
-      return;
-    }
     const rest = `https://${word.slice(from, from + LINK_MAX)}`;
     const url = asUrl(rest.slice(0, linkLength(rest)).replace(TRAILING, ''));
     const site = url && readAddress(url)?.site;
@@ -118,6 +115,12 @@ function linksIn(text: string): { urls: string[]; broken: boolean } {
   const addBare = (piece: string): void => {
     if (isName) return;
     for (const word of piece.split(/\s+/)) {
+      // No address is that long before its first slash: something in it is
+      // there to be cut off, so the whole text goes unanswered.
+      if (word.search(/[/?#\\]|$/) > LINK_MAX) {
+        padded = true;
+        continue;
+      }
       const before = urls.length;
       BARE.lastIndex = 0;
       // Where the host part running past the match ends, and the last «@»
@@ -150,9 +153,7 @@ function linksIn(text: string): { urls: string[]; broken: boolean } {
         if (!path && (loose < stop || !HOST_ENDS.test(word.slice(end)))) {
           const rest = `https://${word.slice(m.index, m.index + LINK_MAX)}`;
           const used = linkLength(rest);
-          // A host part longer than that was cut, and names nothing.
-          const cut = stop - m.index > LINK_MAX;
-          const whole = cut ? undefined : asUrl(rest.slice(0, used).replace(TRAILING, ''));
+          const whole = asUrl(rest.slice(0, used).replace(TRAILING, ''));
           if (whole) {
             urls.push(whole);
             BARE.lastIndex = Math.max(end, m.index + used - 'https://'.length);
@@ -194,7 +195,7 @@ function linksIn(text: string): { urls: string[]; broken: boolean } {
     HTTP.lastIndex = at;
   }
   addBare(text.slice(at));
-  return { urls, broken };
+  return { urls, broken, padded };
 }
 
 export function readLookup(raw: string): Lookup {
@@ -211,7 +212,8 @@ export function readLookup(raw: string): Lookup {
   // you end up.
   const seen = new Map<string, string>();
   const hosts = new Set<string>();
-  const { urls: found, broken } = linksIn(text);
+  const { urls: found, broken, padded } = linksIn(text);
+  if (padded) return { kind: 'broken' };
   for (const url of found) {
     const { host } = new URL(url);
     if (hosts.has(host)) continue;
