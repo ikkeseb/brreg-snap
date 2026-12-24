@@ -46,13 +46,20 @@ and nothing in the text is skipped, since the other could hide there.
 
 The rule for a change here: the page may never name another site than the
 one `new URL()` opens for the same text, unless it warns or asks. A link
-no browser could open is said to be broken, never guessed at.
+no browser could open is said to be broken, never guessed at. Try a
+change against `new URL()` over many separators between a known name and
+another domain, bare and wrapped in a message, before you trust it.
 
 `src/web/address.ts` says where the link goes: the registrable domain in
 ink, what stands before it muted, and a warning when that part poses as a
 domain of its own (`brreg.no.example.com`), when anything stands before
 an «@» (`brreg.no@example.com`), or when the domain has letters from
 another alphabet.
+
+When nothing is found, the page says what that does and does not mean,
+and that a shop must state its org.nr. Under a posed address it says
+neither, since both would send people into the site: it says to type the
+posed address by hand.
 
 It states what the address says and never judges the site. There is no
 list of good or bad sites, for the reason there is no hostname → orgnr

@@ -78,8 +78,13 @@ function main(): void {
   // The field glides between its two places where the browser can.
   function glide(change: () => void): void {
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (still || typeof document.startViewTransition !== 'function') change();
-    else document.startViewTransition(change);
+    if (still || typeof document.startViewTransition !== 'function') {
+      change();
+      return;
+    }
+    // Skipped (a hidden tab, a new one on top): the change is made all
+    // the same, only the movement is not.
+    document.startViewTransition(change).ready.catch(() => {});
   }
 
   // --- the address, read out ----------------------------------------------
@@ -87,6 +92,7 @@ function main(): void {
   function paintAddress(address: Address | undefined): void {
     addressEl.replaceChildren();
     addressEl.hidden = address === undefined;
+    delete addressEl.dataset.tone;
     if (!address) return;
     const { pose } = address;
     addressEl.dataset.tone = pose ? 'warn' : 'neutral';
@@ -105,6 +111,9 @@ function main(): void {
           ? WEB_COPY.posesAsUser(pose.posed, address.site)
           : WEB_COPY.foreignLetters;
     addressEl.appendChild(el('p', 'address__say', say));
+    if (pose.kind !== 'letters' && pose.posed.includes('.')) {
+      addressEl.appendChild(el('p', 'address__do', WEB_COPY.goYourself(pose.posed)));
+    }
   }
 
   // --- the panel ------------------------------------------------------------
@@ -219,8 +228,13 @@ function main(): void {
   // something about it: the shop must state its org.nr. The painter's
   // own line stays the node it is: «Glem valget» is hung after it.
   function adviseNoMatch(): void {
-    const text = app.querySelector('.empty > p');
+    const text = app.querySelector<HTMLElement>('.empty > p');
     if (!text) return;
+    // The address already says what there is to say, and what to do.
+    if (addressEl.dataset.tone === 'warn') {
+      text.textContent = '';
+      return;
+    }
     text.textContent = WEB_COPY.noMatchMeans;
     text.after(el('p', 'empty__next', WEB_COPY.noMatchNext));
   }

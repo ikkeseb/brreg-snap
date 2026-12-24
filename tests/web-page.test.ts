@@ -35,6 +35,9 @@ describe('readLookup', () => {
     // A host goes on where a browser reads on, whatever it looks like.
     ['dnb.no。example.com', { kind: 'link', url: 'https://dnb.no.example.com/' }],
     ['dnb.no%2eexample.com/a', { kind: 'link', url: 'https://dnb.no.example.com/a' }],
+    ['dnb.no\uFE0F.example.com', { kind: 'link', url: 'https://dnb.no.example.com/' }],
+    ['Sjekk dnb.no👍', { kind: 'link', url: 'https://dnb.no/' }],
+    ['dnb.no,example.com', { kind: 'links', urls: ['https://dnb.no/', 'https://example.com/'] }],
     ['DNB org.nr 984851006 https://dnb.no%40example.com', { kind: 'broken' }],
     ['support.no@firma.no', { kind: 'link', url: 'https://firma.no/' }],
     ['https://dnb.no"@example.com/', { kind: 'link', url: 'https://dnb.no%22@example.com/' }],
@@ -51,9 +54,16 @@ describe('readLookup', () => {
   });
 });
 
+it('reads a paste made to stall it without stalling', () => {
+  const start = performance.now();
+  for (const unit of ['@a.no', 'a.no,', 'dnb.no_', '1 ', 'a-a']) readLookup(unit.repeat(30_000));
+  expect(performance.now() - start).toBeLessThan(5_000);
+});
+
 describe('readAddress', () => {
   it.each([
     ['https://posten.no.spor.example.com/x', 'example.com', { kind: 'front', posed: 'posten.no' }],
+    ['https://posten.no_.example.com/', 'example.com', { kind: 'front', posed: 'posten.no' }],
     ['https://posten.no-spor.com/', 'no-spor.com', { kind: 'front', posed: 'posten.no' }],
     ['https://posten.no@example.com/', 'example.com', { kind: 'user', posed: 'posten.no' }],
     ['https://Posten%@example.com/', 'example.com', { kind: 'user' }],

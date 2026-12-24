@@ -28,7 +28,7 @@ export interface Address {
 
 // The endings a posed name uses. A closed list, so an ordinary
 // subdomain («api.v2.firma.no») is never read as a name.
-const POSED = /^((?:[\p{L}\p{N}-]+\.)*?[\p{L}\p{N}-]+\.(?:no|com|net|org|se|dk|fi|eu))(?=[.-])/u;
+const POSED = /^((?:[\p{L}\p{N}-]+\.)*?[\p{L}\p{N}-]+\.(?:no|com|net|org|se|dk|fi|eu))(?![\p{L}\p{N}])/u;
 
 const POSED_MAX = 60;
 

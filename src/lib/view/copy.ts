@@ -370,45 +370,40 @@ export const COPY = {
 } as const;
 
 // The web page's own words (src/web/). A separate export, so none of it
-// ships in the extension.
+// ships in the extension. What the page shows before any script runs
+// stands in src/web/index.html.
 export const WEB_COPY = {
   title: 'Hvem står bak? · brreg-snap',
   titleFor: (name: string) => `${name} · brreg-snap`,
-  head: 'Hvem står bak?',
-  lead: 'Lim inn en lenke, eller hele meldingen den kom i.',
-  field: 'Lenke, navn eller org.nr',
-  paste: 'Lim inn',
-  go: 'Slå opp',
   pasteEmpty: 'Utklippstavlen er tom.',
   pasteRefused: 'Nettleseren ga ikke tilgang. Hold inne i feltet og lim inn der.',
-  home: 'Nytt oppslag',
-  share: 'Del svaret',
   linkCopied: 'Lenken er kopiert',
-  examples: 'Prøv',
   brokenLink: 'Lenken er ikke skrevet slik en nettleser kan åpne den.',
   whichLink: 'Meldingen har flere lenker. Hvilken?',
   exampleReal: 'en vanlig adresse',
-  exampleDisguised: 'en adresse som later som',
+  exampleDisguised: 'ligner brreg.no, men er en annen side',
   resolving: (site: string) => `Slår opp ${site} …`,
 
   // The address, read out
   goesTo: 'Lenken går til',
   posesInFront: (posed: string, site: string) => `Den begynner med ${posed}, men det er ${site} du kommer til.`,
   posesAsUser: (posed: string, site: string) => `Det står ${posed} foran @, men det er ${site} du kommer til.`,
+  // Only for a posed domain, and only where it helps: the way there that
+  // no link can bend.
+  goYourself: (posed: string) => `Skal du til ${posed}, så skriv adressen selv.`,
   foreignLetters: 'Adressen har bokstaver fra et annet alfabet. Den kan ligne på en du kjenner uten å være den.',
 
   // Nothing found: what that does and does not say, and the way on
-  // (ehandelsloven § 8: a shop must state its org.nr).
+  // (ehandelsloven § 8: a shop must state its org.nr). Never said about
+  // a posed address: it would send people into the site.
   noMatchMeans: 'Det sier ikke om siden er ekte eller falsk.',
-  noMatchNext: 'Norske nettbutikker skal oppgi org.nr. Se nederst på siden, kopier det og lim det inn her.',
+  noMatchNext: 'Norske nettbutikker skal oppgi org.nr på siden. Du kan lime det inn her, men hvem som helst kan skrive et org.nr.',
 
   install: 'Legg til på hjemskjermen',
   installWhy: 'Da kan du dele en lenke rett hit fra andre apper.',
-  privacy: 'Oppslagene går rett til Brønnøysundregistrene. Ingen konto, ingen sporing.',
   desktop: 'På PC finnes brreg-snap som utvidelse for',
   firefoxUrl: 'https://addons.mozilla.org/firefox/addon/brreg-snap/',
   chromeUrl: 'https://chromewebstore.google.com/detail/brreg-snap/mccggmiialopdaaokhakeijmbafhdmli',
-  source: 'Kildekode',
 } as const;
 
 // «Rapporter feil treff»: a mailto link the user clicks, prefilled with

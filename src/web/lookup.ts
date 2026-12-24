@@ -18,25 +18,26 @@ export type Lookup =
 
 // Slashes as a browser takes them: any number, either way.
 const HTTP = /https?:[/\\]*/gi;
-// The longest word looked through for a bare address: a host has at most
-// 253 characters, and the pattern walks a word more than once.
-const WORD_MAX = 2000;
 // An org.nr by itself, however it is spaced and labelled, is short.
 const ORGNR_MAX = 60;
 const CLOSES = /[<>"«»]/;
 // Punctuation a sentence puts after a link, not part of it.
 const TRAILING = /[.,;:!?)\]}'’”*_<>"«»]+$/;
-// A bare address: labels, a TLD, maybe a port and a path. «@» may come
-// before it (an e-mail address names its sender's domain) but never
-// after it: «dnb.no@example.com» leads to example.com.
-const LABEL = '[\\p{L}\\p{N}](?:[\\p{L}\\p{N}-]*[\\p{L}\\p{N}])?';
+// A bare address: labels, a TLD, maybe a port and a path. It starts where
+// no host character stands before it; an «@» further on makes it a name
+// in front of the real host (addBare). The label lengths are DNS's, and
+// keep the pattern from walking a long word twice.
+const LABEL = '[\\p{L}\\p{N}](?:[\\p{L}\\p{N}\\p{M}-]{0,61}[\\p{L}\\p{N}\\p{M}])?';
 const BARE = new RegExp(
-  `(?:^|\\/\\/|[\\s(\\[«"'<@:])((?:${LABEL}\\.)+(\\p{L}[\\p{L}\\p{N}-]*\\p{L}))(?![^\\s/?#]*@)(?::\\d+)?((?:[/?#][^\\s<>"«»]*)?)`,
+  `(?<![\\p{L}\\p{N}\\p{M}._%-])((?:${LABEL}\\.){1,40}(\\p{L}[\\p{L}\\p{N}\\p{M}-]{0,61}[\\p{L}\\p{M}]))(?::\\d+)?((?:[/?#][^\\s<>"«»]*)?)`,
   'gu',
 );
-// What a browser counts as part of a host though it looks like its end:
-// escapes, other scripts' full stops, characters nobody sees.
-const READS_ON = /^[%\u3002\uFF0E\uFF61\u00AD\u200B-\u200F\u2060\uFEFF]/;
+// What ends a bare host in running text. Anything not named here is read
+// on, as a browser would: a closed list of the characters that hide the
+// rest of a host could never be complete.
+const PAUSE = `[,;:!?()\\[\\]{}'"’”“„*<>«»|…/#\\\\]`;
+const GOES_ON = `[!'()*]+\\.${LABEL}\\.`;
+const HOST_ENDS = new RegExp(`^(?!${GOES_ON})(?:$|${PAUSE}|\\.+(?:$|${PAUSE})|\\p{Extended_Pictographic}[^.]*$)`, 'u');
 // Inside running text a missing space after a full stop looks like an
 // address («Hei.Takk»), so there the TLD must be one links really use,
 // or the address must go on with a path.
@@ -49,7 +50,8 @@ const COMPANY_FORM = /\s(?:AS|ASA|ENK|DA|ANS|SA|BA|NUF|KS|SE|AB|A\/S)\.?$/i;
 function asUrl(text: string): string | undefined {
   try {
     const url = new URL(text);
-    return url.hostname ? url.href : undefined;
+    // Longer than DNS allows leads nowhere.
+    return url.hostname && url.hostname.length <= 253 ? url.href : undefined;
   } catch {
     return undefined;
   }
@@ -73,7 +75,7 @@ function linkLength(word: string): number {
 // characters that cannot end the host part come along, and the link must
 // still lead where the domain after the «@» does.
 function withPosed(url: string, before: string, path: string, alone: boolean): string {
-  const user = /([^\s/\\?#@:"'<>«»]+)@$/.exec(before)?.[1];
+  const user = /([^\s/\\?#@:"'<>«»]+)@$/.exec(before.slice(-200))?.[1];
   if (!user || !/\.(?:no|com|net|org)$/i.test(user) || (alone && path.length < 2)) return url;
   const posed = asUrl(url.replace('//', `//${encodeURIComponent(user)}@`));
   return posed && new URL(posed).host === new URL(url).host ? posed : url;
@@ -90,22 +92,43 @@ function linksIn(text: string): { urls: string[]; broken: boolean } {
   const addBare = (piece: string): void => {
     if (isName) return;
     for (const word of piece.split(/\s+/)) {
-      if (word.length > WORD_MAX) continue;
-      for (const m of word.matchAll(BARE)) {
+      BARE.lastIndex = 0;
+      // Where the host part running past the match ends, and the last «@»
+      // in it. Kept between matches: a word is walked once, however long.
+      const hosts = new Set<string>();
+      let stop = -1;
+      let lastAt = -1;
+      for (let m = BARE.exec(word); m; m = BARE.exec(word)) {
         const [, host = '', tld = '', path = ''] = m;
-        if (!alone && !COMMON_TLD.test(tld) && !path.startsWith('/')) continue;
-        const from = m.index + m[0].length;
+        const end = BARE.lastIndex;
+        const hostEnd = m.index + host.length;
+        if (stop < hostEnd) {
+          const slash = word.slice(hostEnd).search(/[/?#]/);
+          stop = slash < 0 ? word.length : hostEnd + slash;
+          lastAt = word.lastIndexOf('@', stop);
+        }
+        if (lastAt >= hostEnd) {
+          BARE.lastIndex = lastAt;
+          continue;
+        }
         // «dnb.no。example.com», «dnb.no%2eexample.com»: the pattern stops,
-        // a browser reads on. So does this, and gives up where it would.
-        if (!path && READS_ON.test(word.slice(from))) {
-          const rest = `https://${host}${word.slice(from)}`;
-          const whole = asUrl(rest.slice(0, linkLength(rest)).replace(TRAILING, ''));
+        // the host does not.
+        if (!path && !HOST_ENDS.test(word.slice(end))) {
+          const rest = `https://${word.slice(m.index)}`;
+          const used = linkLength(rest);
+          const whole = asUrl(rest.slice(0, used).replace(TRAILING, ''));
           if (whole) urls.push(whole);
           else broken = true;
-          break;
+          BARE.lastIndex = Math.max(end, m.index + used - 'https://'.length);
+          continue;
         }
+        if (!alone && !COMMON_TLD.test(tld) && !path.startsWith('/')) continue;
+        // The same address again says nothing new, unless it is posed as.
+        const posedAs = word[m.index - 1] === '@';
+        if (hosts.has(host) && !posedAs) continue;
+        hosts.add(host);
         const url = asUrl(`https://${host}${path.replace(TRAILING, '')}`);
-        if (url) urls.push(withPosed(url, word.slice(0, m.index + 1), path, alone));
+        if (url) urls.push(withPosed(url, word.slice(0, m.index), path, alone));
       }
     }
   };
@@ -140,9 +163,13 @@ export function readLookup(raw: string): Lookup {
   // whoever wrote the message chose both, and only one of them is where
   // you end up.
   const seen = new Map<string, string>();
+  const hosts = new Set<string>();
   const { urls: found, broken } = linksIn(text);
   for (const url of found) {
-    const site = readAddress(url)?.site ?? url;
+    const { host } = new URL(url);
+    if (hosts.has(host)) continue;
+    hosts.add(host);
+    const site = readAddress(url)?.site ?? host;
     if (!seen.has(site)) seen.set(site, url);
   }
   const urls = [...seen.values()];

@@ -399,6 +399,11 @@ main:has(.recent) ~ .front .examples {
   margin-top: auto;
   padding-top: 32px;
 }
+@media (hover: none) {
+  #desktop {
+    display: none;
+  }
+}
 .front__say + .front__say {
   margin-top: 6px;
 }
@@ -461,6 +466,19 @@ main:has(.recent) ~ .front .examples {
 .address__say {
   margin-top: 10px;
   color: var(--ink-2);
+}
+.address__do {
+  margin-top: 6px;
+  font-weight: 600;
+}
+.empty > p:empty {
+  display: none;
+}
+/* What was looked at before says nothing about this link, and a red
+   «Konkurs» in that list would seem to. The field above is the search. */
+.app--web[data-view='lookup'] main:is([data-state='empty'], [data-state='error']) > .section,
+.app--web .pick-search {
+  display: none;
 }
 .app--web .empty__next {
   margin-top: 14px;
