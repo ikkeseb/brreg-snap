@@ -20,9 +20,9 @@ export type Lookup =
 const HTTP = /https?:[/\\]*/gi;
 // An org.nr by itself, however it is spaced and labelled, is short.
 const ORGNR_MAX = 60;
-// White space that ends a link. U+FEFF is not: a browser drops it from
-// a host and reads on.
-const SPACE = /[^\S\uFEFF]/;
+// Unseen characters inside a name. The bare pattern below would start
+// after them and lose the half in front.
+const UNSEEN = /(?<=[\p{L}\p{N}\p{M}._%-])\p{Default_Ignorable_Code_Point}+(?=[\p{L}\p{N}])/gu;
 const CLOSES = /[<>"«»]/;
 // Punctuation a sentence puts after a link, not part of it.
 const TRAILING = /[.,;:!?)\]}'’”*_<>"«»]+$/;
@@ -71,6 +71,11 @@ function asUrl(text: string): string | undefined {
   }
 }
 
+// Most of them a browser drops from a host, some it keeps: it is asked.
+function dropUnseen(run: string): string {
+  return asUrl(`https://a${run}b.no`) === 'https://ab.no/' ? '' : run;
+}
+
 // How much of a word that starts with http(s): is the link.
 // «<https://dnb.no>» ends at the bracket. «https://dnb.no"@example.com»
 // does not: a host is not over until a slash says so, and a browser goes
@@ -101,7 +106,7 @@ function linksIn(text: string): { urls: string[]; broken: boolean; padded: boole
   const urls: string[] = [];
   let broken = false;
   let padded = false;
-  const alone = !SPACE.test(text);
+  const alone = !/\s/.test(text);
   const named = text.replace(COMPANY_FORM, '');
   const isName = named !== text && !/[/?#\\]/.test(named) && text.split(/\s+/).length <= 4;
 
@@ -119,7 +124,7 @@ function linksIn(text: string): { urls: string[]; broken: boolean; padded: boole
 
   const addBare = (piece: string): void => {
     if (isName) return;
-    for (const word of piece.split(SPACE)) {
+    for (const word of piece.split(/\s+/)) {
       // No address is that long between two slashes: something in it is
       // there to be cut off, so the whole text goes unanswered.
       if (word.split(/[/?#\\]/).some((part) => part.length > LINK_MAX)) {
@@ -190,7 +195,7 @@ function linksIn(text: string): { urls: string[]; broken: boolean; padded: boole
   HTTP.lastIndex = 0;
   for (let m = HTTP.exec(text); m; m = HTTP.exec(text)) {
     addBare(text.slice(at, m.index));
-    const end = text.slice(m.index).search(SPACE);
+    const end = text.slice(m.index).search(/\s/);
     const word = end < 0 ? text.slice(m.index) : text.slice(m.index, m.index + end);
     const used = linkLength(word);
     const url = asUrl(word.slice(0, used).replace(TRAILING, ''));
@@ -204,7 +209,8 @@ function linksIn(text: string): { urls: string[]; broken: boolean; padded: boole
 }
 
 export function readLookup(raw: string): Lookup {
-  const text = raw.trim();
+  // U+FEFF is white space to \s, but nothing at all to a browser.
+  const text = raw.replaceAll('\uFEFF', '').replace(UNSEEN, dropUnseen).trim();
   if (!text) return { kind: 'none' };
 
   const typed = text.length <= ORGNR_MAX ? parseOrgnrQuery(text) : undefined;

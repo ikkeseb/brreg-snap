@@ -93,6 +93,12 @@ static host, whose request log is then the place it could show. Android's Chrome
 offers both the install and the share target; iOS and Firefox have no
 `share_target`, and there the clipboard is the way in.
 
+**Open, and to be settled before the page is deployed anywhere:** that
+one share breaks what the front page promises («ikke innom oss»,
+`src/web/index.html`). Drop the share target, or say so on the page where
+the user meets it. A POST would not help: without the worker the host
+gets the body too.
+
 The worker lists every built file and is stamped at build time
 (`vite.web.config.ts`). Headers, the strict CSP among them, are in
 `public/web/_headers`; `pnpm preview:web` serves `dist-web/` with them.

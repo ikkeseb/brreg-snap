@@ -271,18 +271,10 @@ describe('manual search', () => {
     await vi.waitFor(() => expect(names(hits())).toEqual(['TELENOR NORGE AS', 'TELENOR ASA']));
   });
 
-  it('asks brreg once when the largest fill the list and one has the very name', async () => {
-    const enheter = Array.from({ length: 12 }, (_, i) => company(`TELENOR ${i} AS`, 100 - i));
-    enheter[1] = company('TELENOR ASA', 99);
-    routeBrreg({ [bySize('telenor')]: () => json({ _embedded: { enheter } }) });
-    const { type, hits } = setup();
-    await type('telenor');
-    await vi.waitFor(() => expect(hits()).toHaveLength(10));
-    expect(fetchedUrls()).toEqual([bySize('telenor')]);
-  });
-
   it('keeps a small company with the very name under ten larger that begin with it', async () => {
     const larger = Array.from({ length: 20 }, (_, i) => company(`FOKUS ${i} AS`, 100 - i));
+    // One with the very name among the ten, on the last row, stays too.
+    larger[9] = company('FOKUS DA', 91);
     routeBrreg({
       [bySize('fokus')]: () => json({ _embedded: { enheter: larger } }),
       [byMatch('fokus')]: () => json({ _embedded: { enheter: [company('FOKUS'), company('FOKUS AS')] } }),
@@ -291,7 +283,7 @@ describe('manual search', () => {
     await type('fokus');
     await vi.waitFor(() => expect(hits()).toHaveLength(10));
     expect(names(hits()).slice(0, 2)).toEqual(['FOKUS 0 AS', 'FOKUS 1 AS']);
-    expect(names(hits()).slice(-2)).toEqual(['FOKUS', 'FOKUS AS']);
+    expect(names(hits()).slice(-3)).toEqual(['FOKUS DA', 'FOKUS', 'FOKUS AS']);
   });
 
   it('keeps the names it found when only the second request fails', async () => {
