@@ -38,6 +38,12 @@ describe('readLookup', () => {
     ['dnb.no\uFE0F.example.com', { kind: 'link', url: 'https://dnb.no.example.com/' }],
     ['dnb.no\uFEFF.example.com', { kind: 'link', url: 'https://dnb.no.example.com/' }],
     ['Se https://dnb.no\uFEFF.example.com nå', { kind: 'link', url: 'https://dnb.no.example.com/' }],
+    // Across a tab or a line break: both, for the user to say.
+    ['https://dnb.no\t.example.com', { kind: 'links', urls: ['https://dnb.no/', 'https://dnb.no.example.com/'] }],
+    ['https://dnb.no\n.%65xample.com\nHilsen Kari', { kind: 'links', urls: ['https://dnb.no/', 'https://dnb.no.example.com/'] }],
+    ['https://dnb.no\n-Ola', { kind: 'link', url: 'https://dnb.no/' }],
+    ['https://dnb.no\nHilsen Kari', { kind: 'link', url: 'https://dnb.no/' }],
+    ['https://dnb.no/\nHilsen Kari', { kind: 'link', url: 'https://dnb.no/' }],
     ['fake\u200Bdnb.no', { kind: 'link', url: 'https://fakednb.no/' }],
     ['fake\uFEFFdnb.no', { kind: 'link', url: 'https://fakednb.no/' }],
     ['Sjekk dnb.no👍', { kind: 'link', url: 'https://dnb.no/' }],
@@ -74,6 +80,8 @@ it('reads a paste made to stall it without stalling', () => {
   for (const unit of ['@a.no', 'a.no,', 'dnb.no_', '1 ', 'a-a']) {
     readLookup(`${unit.repeat(3_900 / unit.length)} `.repeat(40));
   }
+  readLookup(`a${'\uFE0F'.repeat(100_000)}.no`);
+  readLookup(`https://dnb.no/${'a'.repeat(200_000)}`);
   expect(performance.now() - start).toBeLessThan(5_000);
 });
 

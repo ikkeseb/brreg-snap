@@ -50,7 +50,8 @@ The rule for a change here: the page may never name another site than the
 one `new URL()` opens for the same text, unless it warns or asks. A link
 no browser could open is said to be broken, never guessed at.
 `addWhole` in `lookup.ts` is the net: it reads each word as a browser
-would and asks when that leads elsewhere. Try a change against `new URL()` over many separators between a known name and
+would and asks when that leads elsewhere, and `acrossBreak` does the same
+for a host cut by a tab or a line break, as far as it goes (§ before-deploy). Try a change against `new URL()` over many separators between a known name and
 another domain, bare and wrapped in a message, before you trust it.
 
 `src/web/address.ts` says where the link goes: the registrable domain in
@@ -93,12 +94,24 @@ static host, whose request log is then the place it could show. Android's Chrome
 offers both the install and the share target; iOS and Firefox have no
 `share_target`, and there the clipboard is the way in.
 
-**Open, and to be settled before the page is deployed anywhere:** that
-one share breaks what the front page promises («ikke innom oss»,
-`src/web/index.html`). Drop the share target, or say so on the page where
-the user meets it. A POST would not help: without the worker the host
-gets the body too.
+That one share breaks a promise: § before-deploy.
 
 The worker lists every built file and is stamped at build time
 (`vite.web.config.ts`). Headers, the strict CSP among them, are in
 `public/web/_headers`; `pnpm preview:web` serves `dist-web/` with them.
+
+<!-- SECTION: before-deploy -->
+## Open: settle before the page is deployed anywhere
+
+- **A share can reach the host.** After the browser has dropped the worker
+  (§ install) the next share goes to the host of the page, against «ikke
+  innom oss» on the front page (`src/web/index.html`). Drop the share
+  target, or say so where the user meets it. A POST would not help:
+  without the worker the host gets the body too.
+- **A host cut by a line break can still be named wrong.** A browser joins
+  the lines. `acrossBreak` asks when the next line brings a dot of its own,
+  so a cut inside or right before the last label passes («dnb.co», «m»):
+  it looks like a link with a word under it. It also looks only when one
+  link was found, gives the first other reading only, and stops at a
+  length. Consider refusing a link whose host ends at a break and asking
+  for the link alone, instead of one more rule.

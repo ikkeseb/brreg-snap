@@ -289,7 +289,7 @@ function main(): void {
       return;
     }
     if (lookup.kind === 'name') {
-      field.value = lookup.query;
+      field.value = lookup.query.replace(/\s+/g, ' ');
       field.focus();
       field.dispatchEvent(new Event('input', { bubbles: true }));
       return;
@@ -428,11 +428,10 @@ function main(): void {
     const text = ev.clipboardData?.getData('text') ?? '';
     if (ev.target === field && /[\r\n]/.test(text)) {
       // The field drops line breaks, which would glue the link on one
-      // line to the one on the next.
+      // line to the one on the next. So it is read before the field has it.
       ev.preventDefault();
-      const { selectionStart: from, selectionEnd: to } = field;
-      field.setRangeText(text.replace(/[\r\n]+/g, ' '), from ?? 0, to ?? field.value.length, 'end');
-      field.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertFromPaste' }));
+      const { value, selectionStart: from, selectionEnd: to } = field;
+      submit(value.slice(0, from ?? 0) + text + value.slice(to ?? value.length));
       return;
     }
     if (ev.target instanceof HTMLInputElement) return;
