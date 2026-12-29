@@ -16,8 +16,9 @@
 // field is empty) and keeps the previous DOM aside; Escape or the back
 // bar puts it back untouched — no refetch, the open tab and a
 // half-read page survive (the footer's freshness row steps aside with
-// it). A new navigation discards it, but a load already in progress
-// can finish behind the search.
+// it). A new navigation discards it, but what was already on its way
+// lands behind the search: a load in progress, or the site the panel
+// opened on.
 
 import type { Candidate, RememberedChoice } from '../lib/hostname-search.js';
 import { describeLoadFailure } from '../lib/ui/error-message.js';
@@ -119,7 +120,8 @@ interface SearchAside {
   backHidden: boolean;
   // A load or permission repair that finished while the user typed.
   result?: ResultPaint;
-  showError?: () => void;
+  // The same for an error, a picker or an empty state.
+  later?: () => void;
 }
 
 const isTabKey = (key: string | undefined): key is TabKey =>
@@ -143,6 +145,9 @@ export function createPanelPainter(
   // that lands after a newer paint is dropped.
   let paintId = 0;
   let shown: Shown | undefined;
+  // Until the site the panel opened on has its first paint, or the user
+  // has chosen a company instead: that paint never closes a search.
+  let opening = true;
   let picker: Picker | undefined;
   let tabs: Tablist | undefined;
   // Survives across companies, like a static tablist would.
@@ -175,6 +180,7 @@ export function createPanelPainter(
 
   function setState(next: PanelState, answer: AnswerAttr): void {
     if (next !== 'loading') holdPending = false;
+    opening = false;
     state = next;
     answerAttr = answer;
     main.dataset.state = next;
@@ -283,7 +289,10 @@ export function createPanelPainter(
     resultsEl: results.list,
     paint: searchPainter,
     announce: live.announce,
-    onSelect: (hit) => intents.manual(hit.organisasjonsnummer),
+    onSelect: (hit) => {
+      opening = false;
+      intents.manual(hit.organisasjonsnummer);
+    },
     onQueryActive: () => {
       openSearch();
       results.section.hidden = false;
@@ -325,7 +334,10 @@ export function createPanelPainter(
     const id = paintId;
     void deps.getRecent().then((entries) => {
       if (!aside || id !== paintId) return;
-      renderRecents(recents, entries, (entry) => intents.recent(entry.orgnr));
+      renderRecents(recents, entries, (entry) => {
+        opening = false;
+        intents.recent(entry.orgnr);
+      });
       if (roots.search.value.trim().length < 2) recents.section.hidden = entries.length === 0;
       else recents.section.hidden = true;
     });
@@ -349,7 +361,7 @@ export function createPanelPainter(
     watchIdent(shown && state === 'result' ? shown.ident : undefined);
     if (state === 'result') paintFooter();
     if (kept.result && !kept.result.isStale()) result({ ...kept.result, focus: 'none' });
-    else if (kept.showError) kept.showError();
+    else if (kept.later) kept.later();
     else if (state === 'loading') renderFooter(foot, { loading: true });
     roots.search.focus();
   }
@@ -586,6 +598,13 @@ export function createPanelPainter(
     });
   }
 
+  // The search the panel's first paint must land behind, if one is open.
+  function opensBehindSearch(): SearchAside | undefined {
+    const first = opening;
+    opening = false;
+    return first ? aside : undefined;
+  }
+
   // A search opened over this load or a permission repair stays live.
   function result(paint: ResultPaint): void {
     if (aside?.state === 'result' && paint.heal) {
@@ -637,6 +656,12 @@ export function createPanelPainter(
 
   const painter: PanelPainter = {
     loading(orgnr, opts): void {
+      const behind = opensBehindSearch();
+      if (behind) {
+        lastOrgnr = orgnr;
+        behind.nodes.replaceChildren(buildPanelSkeleton(opts));
+        return;
+      }
       paintId += 1;
       closeSearch(false);
       lastOrgnr = orgnr;
@@ -715,6 +740,12 @@ export function createPanelPainter(
         badge(tabId);
         return;
       }
+      const behind = opensBehindSearch();
+      if (behind) {
+        behind.later = () => painter.picker(host, candidates, { focus: false });
+        badge(tabId);
+        return;
+      }
       paintId += 1;
       closeSearch(false);
       shown = undefined;
@@ -728,6 +759,13 @@ export function createPanelPainter(
     },
 
     empty({ host, degraded, query, focus, tabId }): void {
+      const behind = opensBehindSearch();
+      // A search asked for by name (`query`) replaces the one typed.
+      if (behind && query === undefined) {
+        behind.later = () => painter.empty({ host, degraded, focus: false });
+        badge(tabId);
+        return;
+      }
       paintId += 1;
       const id = paintId;
       closeSearch(false);
@@ -783,7 +821,7 @@ export function createPanelPainter(
 
     error(err, { retry, focus, tabId }): void {
       if (aside?.state === 'loading') {
-        aside.showError = () => painter.error(err, { retry, focus: false });
+        aside.later = () => painter.error(err, { retry, focus: false });
         badge(tabId);
         return;
       }

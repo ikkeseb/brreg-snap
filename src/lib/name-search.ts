@@ -51,26 +51,27 @@ export function rankByName(hits: readonly SearchHit[], query: string): SearchHit
     .map(({ hit }) => hit);
 }
 
-// The ten to show. A company named exactly what was typed is never
-// pushed out by larger ones that only begin with it: a sole trader called
-// SOLBERG has no more to type. Those get the last rows, three at most.
+// The ten to show, in ranked order. Companies named exactly what was
+// typed keep up to three rows even when larger ones that only begin with
+// it would fill the list: a sole trader called SOLBERG has no more to type.
 const EXACT_ROWS = 3;
 function firstTen(hits: readonly SearchHit[], query: string): SearchHit[] {
   const q = words(query);
   const ranked = rankByName(hits, query);
-  const shown = ranked.slice(0, RESULT_SIZE);
-  const room = EXACT_ROWS - shown.filter((hit) => isNamed(hit, q)).length;
-  const missing = ranked.slice(RESULT_SIZE).filter((hit) => isNamed(hit, q)).slice(0, Math.max(0, room));
-  return [...shown.slice(0, RESULT_SIZE - missing.length), ...missing];
+  const shown = new Set(ranked.filter((hit) => isNamed(hit, q)).slice(0, EXACT_ROWS));
+  for (const hit of ranked) {
+    if (shown.size >= RESULT_SIZE) break;
+    shown.add(hit);
+  }
+  return ranked.filter((hit) => shown.has(hit));
 }
 
-// One request when the largest fill the list and one of them has the very
-// name (jysk), else two: brreg's own order has the small companies, the
-// typos and the words in any order. `stillWanted` is asked in between, so
-// a query already typed past costs no second request. Throws when brreg
-// can't be asked, like every search (docs/notes/brreg-api.md
-// § error-contract), but a failed second request never hides the names
-// the first one found.
+// Two requests: the largest, then brreg's own order, which has the small
+// companies, the typos and the words in any order. `stillWanted` is asked
+// in between, so a query already typed past costs no second request.
+// Throws when brreg can't be asked, like every search
+// (docs/notes/brreg-api.md § error-contract), but a failed second request
+// never hides the names the first one found.
 export async function searchByName(
   query: string,
   stillWanted: () => boolean = () => true,
@@ -83,10 +84,8 @@ export async function searchByName(
       size: String(BY_SIZE),
     }),
   );
+  if (!stillWanted()) return firstTen(largest, query);
   const q = words(query);
-  const shown = firstTen(largest, query);
-  const full = shown.length === RESULT_SIZE && shown.every((hit) => placeOf(hit.navn, q) === 0);
-  if ((full && shown.some((hit) => isNamed(hit, q))) || !stillWanted()) return shown;
   // The near misses are brreg's closest, never the largest look-alikes:
   // those would push out the one the typo meant.
   const named = largest.filter((hit) => placeOf(hit.navn, q) < 2);

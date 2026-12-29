@@ -379,7 +379,9 @@ listener bails while its list is detached instead of removing itself;
 one listener per document, replaced by the next picker rendered).
 A new navigation discards the aside. If the search opened over a
 company load, its result or error waits behind the search until Escape
-or Back. The toolbar badge still updates when the load finishes.
+or Back. So does the panel's first paint, whatever it is, when the user
+typed while the site it opened on was still being resolved. The toolbar
+badge still updates when the load finishes.
 The popup paints the same view (`{kind:'search'}` in `paintEmpty`) over its state,
 with `repaint` as the way back: the head «Søk i Brønnøysundregistrene»,
 the field and its hint, no sub line (the placeholder says what to

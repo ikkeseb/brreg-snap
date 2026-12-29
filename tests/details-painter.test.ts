@@ -1159,6 +1159,37 @@ describe('the masthead search view', () => {
     expect(deps.setBadge).toHaveBeenCalledOnce();
   });
 
+  it.each(['picker', 'empty', 'result'] as const)('keeps a search typed before the panel has painted, until Escape reveals its %s', (outcome) => {
+    const { painter, roots } = setup();
+    roots.search.value = 'bank';
+    roots.search.dispatchEvent(new Event('input'));
+    if (outcome === 'picker') painter.picker('example.no', [{ ...(enhetEquinor as Enhet), evidence: 'navn' as const }], { focus: true });
+    else if (outcome === 'empty') painter.empty({ host: 'example.no', degraded: false, focus: true });
+    else {
+      painter.loading('923609016', { kobling: false });
+      painter.result(resultPaint(equinor()));
+    }
+    expect(roots.search.value).toBe('bank');
+    expect(app().dataset.state).toBe('search');
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(app().dataset.state).toBe(outcome);
+    expect(app().hasAttribute('inert')).toBe(false);
+  });
+
+  it('a hit chosen before the panel has painted closes the search', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const { painter, roots, intents } = setup();
+    roots.search.value = 'equinor';
+    roots.search.dispatchEvent(new Event('input'));
+    await vi.advanceTimersByTimeAsync(250);
+    await vi.waitFor(() => expect(q('.results button.recent')).not.toBeNull());
+    q<HTMLButtonElement>('.results button.recent')!.click();
+    expect(intents.manual).toHaveBeenCalledWith('923609016');
+    painter.loading('923609016', { kobling: false });
+    expect(app().dataset.state).toBe('loading');
+    expect(roots.search.value).toBe('');
+  });
+
   it('a search request prefills the field and runs it over the empty state', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     const { painter, roots } = setup();

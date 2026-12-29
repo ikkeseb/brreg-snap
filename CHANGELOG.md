@@ -10,8 +10,8 @@ Browser-specific lines are prefixed `[chrome]` / `[firefox]`.
 
 - Searching by name shows the largest companies that begin with it
   first: «tine» gives TINE SA, «telenor» Telenor Norge. The register's
-  own order is alphabetical and hid both. A small company named exactly
-  what you typed keeps a place in the list.
+  own order is alphabetical and hid both. Up to three small
+  companies named exactly what you typed keep their rows.
 - «Ingen varsler i registeret» is now «Ingen varsler om selskapet», and
   with a website on screen it adds «Registeret vurderer ikke
   nettstedet.»: the green check is about the company, never the site.
@@ -21,8 +21,8 @@ Browser-specific lines are prefixed `[chrome]` / `[firefox]`.
 - The panel keeps the most recent company picked in the popup even
   when an earlier check for an open panel finishes last.
 - Changing a search immediately clears the old hits and retry button.
-- A slow company lookup no longer closes a search started in the
-  panel while the lookup was running.
+- A search started in the panel stays while the site it opened on is
+  looked up, and while a slow company lookup is running.
 - «Oppdater» in the popup no longer interrupts a newer search.
 - A repeat lookup on the same site updates the suggested companies
   and their keyboard shortcuts without clearing a search.
