@@ -10,7 +10,8 @@ Browser-specific lines are prefixed `[chrome]` / `[firefox]`.
 
 - Searching by name shows the largest companies that begin with it
   first: «tine» gives TINE SA, «telenor» Telenor Norge. The register's
-  own order is alphabetical and hid both.
+  own order is alphabetical and hid both. A small company named exactly
+  what you typed keeps a place in the list.
 - «Ingen varsler i registeret» is now «Ingen varsler om selskapet», and
   with a website on screen it adds «Registeret vurderer ikke
   nettstedet.»: the green check is about the company, never the site.

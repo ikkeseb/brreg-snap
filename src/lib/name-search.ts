@@ -29,6 +29,14 @@ function placeOf(name: string, query: string): 0 | 1 | 2 | 3 {
   return query.split(' ').every((word) => padded.includes(` ${word} `)) ? 2 : 3;
 }
 
+// The word a company form adds to a name. FOKUS AS is named «fokus».
+const FORM = / (?:as|asa|sa|da|ans|ba|nuf)$/;
+
+function isNamed(hit: SearchHit, query: string): boolean {
+  const name = words(hit.navn);
+  return name === query || name.replace(FORM, '') === query;
+}
+
 // Place first, then employees; equals keep the order they came in. Few
 // small companies have a number registered, and none counts as zero.
 export function rankByName(hits: readonly SearchHit[], query: string): SearchHit[] {
@@ -43,11 +51,26 @@ export function rankByName(hits: readonly SearchHit[], query: string): SearchHit
     .map(({ hit }) => hit);
 }
 
-// One request when the largest fill the list by themselves (telenor),
-// else two: brreg's own order has the small companies, the typos and the
-// words in any order. `stillWanted` is asked in between, so a query
-// already typed past costs no second request. Throws when brreg can't be
-// asked, like every search (docs/notes/brreg-api.md § error-contract).
+// The ten to show. A company named exactly what was typed is never
+// pushed out by larger ones that only begin with it: a sole trader called
+// SOLBERG has no more to type. Those get the last rows, three at most.
+const EXACT_ROWS = 3;
+function firstTen(hits: readonly SearchHit[], query: string): SearchHit[] {
+  const q = words(query);
+  const ranked = rankByName(hits, query);
+  const shown = ranked.slice(0, RESULT_SIZE);
+  const room = EXACT_ROWS - shown.filter((hit) => isNamed(hit, q)).length;
+  const missing = ranked.slice(RESULT_SIZE).filter((hit) => isNamed(hit, q)).slice(0, Math.max(0, room));
+  return [...shown.slice(0, RESULT_SIZE - missing.length), ...missing];
+}
+
+// One request when the largest fill the list and one of them has the very
+// name (jysk), else two: brreg's own order has the small companies, the
+// typos and the words in any order. `stillWanted` is asked in between, so
+// a query already typed past costs no second request. Throws when brreg
+// can't be asked, like every search (docs/notes/brreg-api.md
+// § error-contract), but a failed second request never hides the names
+// the first one found.
 export async function searchByName(
   query: string,
   stillWanted: () => boolean = () => true,
@@ -61,13 +84,20 @@ export async function searchByName(
     }),
   );
   const q = words(query);
-  const full = largest.filter((hit) => placeOf(hit.navn, q) === 0).length >= RESULT_SIZE;
-  if (full || !stillWanted()) return rankByName(largest, query).slice(0, RESULT_SIZE);
-  const closest = await searchEnheterWithParams(
-    new URLSearchParams({ navn: query, size: String(RESULT_SIZE) }),
-  );
+  const shown = firstTen(largest, query);
+  const full = shown.length === RESULT_SIZE && shown.every((hit) => placeOf(hit.navn, q) === 0);
+  if ((full && shown.some((hit) => isNamed(hit, q))) || !stillWanted()) return shown;
   // The near misses are brreg's closest, never the largest look-alikes:
   // those would push out the one the typo meant.
   const named = largest.filter((hit) => placeOf(hit.navn, q) < 2);
-  return rankByName([...closest, ...named], query).slice(0, RESULT_SIZE);
+  let closest: SearchHit[];
+  try {
+    closest = await searchEnheterWithParams(
+      new URLSearchParams({ navn: query, size: String(RESULT_SIZE) }),
+    );
+  } catch (err) {
+    if (named.length === 0) throw err;
+    closest = [];
+  }
+  return firstTen([...closest, ...named], query);
 }
