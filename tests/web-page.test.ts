@@ -36,6 +36,8 @@ describe('readLookup', () => {
     ['dnb.no。example.com', { kind: 'link', url: 'https://dnb.no.example.com/' }],
     ['dnb.no%2eexample.com/a', { kind: 'link', url: 'https://dnb.no.example.com/a' }],
     ['dnb.no\uFE0F.example.com', { kind: 'link', url: 'https://dnb.no.example.com/' }],
+    ['dnb.no\uFEFF.example.com', { kind: 'link', url: 'https://dnb.no.example.com/' }],
+    ['Se https://dnb.no\uFEFF.example.com nå', { kind: 'link', url: 'https://dnb.no.example.com/' }],
     ['Sjekk dnb.no👍', { kind: 'link', url: 'https://dnb.no/' }],
     ['dnb.no,example.com', { kind: 'links', urls: ['https://dnb.no/', 'https://example.com/'] }],
     ['DNB org.nr 984851006 https://dnb.no%40example.com', { kind: 'broken' }],

@@ -219,7 +219,8 @@ export const COPY = {
   regnskapNoAccessShort: 'Mangler tilgang til regnskapstallene.',
   grantAccess: 'Gi tilgang',
   // The web page: the figures' endpoint answers extensions only.
-  regnskapNotAsked: 'Registeret lar ikke nettsider hente tallene. De står i årsregnskapet under.',
+  regnskapNotAsked: 'Registeret lar ikke nettsider hente tallene.',
+  regnskapNotAskedPdf: 'De står i årsregnskapet under.',
   regnskapNone: 'Ingen årsregnskap er registrert.',
   regnskapNoFigures: 'Regnskap registrert, men uten utdrag.',
   specialAccounts:

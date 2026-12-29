@@ -174,6 +174,8 @@ function main(): void {
           tellAnswer();
         },
         picker(...args) {
+          // «Feil bedrift?»: the company turned down is not the one to share.
+          setCompany(undefined);
           painter.picker(...args);
           tellAnswer();
         },
@@ -423,8 +425,17 @@ function main(): void {
 
   // A paste lands wherever the focus is.
   document.addEventListener('paste', (ev) => {
-    if (ev.target instanceof HTMLInputElement) return;
     const text = ev.clipboardData?.getData('text') ?? '';
+    if (ev.target === field && /[\r\n]/.test(text)) {
+      // The field drops line breaks, which would glue the link on one
+      // line to the one on the next.
+      ev.preventDefault();
+      const { selectionStart: from, selectionEnd: to } = field;
+      field.setRangeText(text.replace(/[\r\n]+/g, ' '), from ?? 0, to ?? field.value.length, 'end');
+      field.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertFromPaste' }));
+      return;
+    }
+    if (ev.target instanceof HTMLInputElement) return;
     if (text.trim()) submit(text);
   });
 
