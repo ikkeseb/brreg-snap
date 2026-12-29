@@ -14,6 +14,7 @@ import { MAX_PICKER_CANDIDATES } from '../../hostname-search.js';
 import type { ManualSearchController } from '../../ui/manual-search.js';
 import { COPY } from '../copy.js';
 import { appendName, button, el } from './dom.js';
+import { focusElement } from './live.js';
 import { buildSearchField, buildStatusMark, statusMarkFor, buildListSection, searchPainter } from './search.js';
 import { attachManualSearch } from '../../ui/manual-search.js';
 
@@ -39,6 +40,7 @@ export interface Picker {
   firstRow: HTMLButtonElement;
   input: HTMLInputElement;
   search: ManualSearchController;
+  update(candidates: readonly Candidate[]): void;
 }
 
 function buildRow(
@@ -110,21 +112,15 @@ export function renderPicker(
   handlers: PickerHandlers,
 ): Picker {
   container.replaceChildren();
-  const candidates = data.candidates.slice(0, MAX_PICKER_CANDIDATES);
+  let candidates: Candidate[] = [];
 
   const head = el('div', 'pick-head');
-  const text = pickerHead(data.site, candidates);
-  const heading = el('h1', undefined, text.head);
-  head.appendChild(heading);
-  head.appendChild(el('p', undefined, text.sub));
+  const heading = el('h1');
+  const sub = el('p');
+  head.append(heading, sub);
   container.appendChild(head);
 
   const list = el('ol', 'picker');
-  candidates.forEach((cand, i) => {
-    list.appendChild(
-      buildRow(cand, String(i + 1), data.site, () => handlers.onPick(cand.organisasjonsnummer)),
-    );
-  });
   const noneLi = el('li');
   const none = button('pick pick--none');
   none.setAttribute('aria-keyshortcuts', '0');
@@ -133,8 +129,30 @@ export function renderPicker(
   none.appendChild(el('span'));
   none.addEventListener('click', () => handlers.onNone());
   noneLi.appendChild(none);
-  list.appendChild(noneLi);
   container.appendChild(list);
+
+  // Keep both search fields and the digit listener alive when a retry
+  // changes just the choices. Focus follows the company, not the digit.
+  function update(rows: readonly Candidate[]): void {
+    const active = list.ownerDocument.activeElement;
+    const index = [...list.children].findIndex((li) => li.contains(active));
+    const focused = candidates[index]?.organisasjonsnummer;
+    candidates = rows.slice(0, MAX_PICKER_CANDIDATES);
+    const text = pickerHead(data.site, candidates);
+    heading.textContent = text.head;
+    sub.textContent = text.sub;
+    const items = candidates.map((cand, i) =>
+      buildRow(cand, String(i + 1), data.site, () => handlers.onPick(cand.organisasjonsnummer)),
+    );
+    list.replaceChildren(...items, noneLi);
+    if (active === none) none.focus({ preventScroll: true });
+    else if (focused) {
+      const next = candidates.findIndex((c) => c.organisasjonsnummer === focused);
+      // Enter must never select a different company under the same key.
+      focusElement(items[next]?.querySelector('button') ?? heading);
+    }
+  }
+  update(data.candidates);
 
   const searchWrap = el('div', 'pick-search');
   // Empty: the rows above already are the search for the site's name,
@@ -189,6 +207,8 @@ export function renderPicker(
   doc.addEventListener('keydown', onKey);
   pickerKeys.set(doc, onKey);
 
-  const firstRow = list.querySelector<HTMLButtonElement>('button.pick')!;
-  return { heading, firstRow, input: field.input, search };
+  return {
+    heading, input: field.input, search, update,
+    get firstRow() { return list.querySelector<HTMLButtonElement>('button.pick')!; },
+  };
 }

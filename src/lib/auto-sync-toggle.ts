@@ -52,6 +52,9 @@ export function createAutoSyncToggle(deps: AutoSyncToggleDeps): AutoSyncToggle {
   // second click while the first prompt is pending interleaves the two
   // decisions, and the final state can contradict the last click.
   let inFlight = false;
+  // A revoke supersedes even a pending grant. An older snapshot from
+  // storage and permissions must not reattach the watcher afterwards.
+  let revision = 0;
 
   function apply(on: boolean): void {
     enabled = on;
@@ -63,6 +66,7 @@ export function createAutoSyncToggle(deps: AutoSyncToggleDeps): AutoSyncToggle {
   async function setDesired(desired: boolean): Promise<void> {
     if (inFlight) return;
     inFlight = true;
+    const run = ++revision;
     toggle.disabled = true;
     // Captured before any await: a revoke can flip `enabled` meanwhile.
     const wasEnabled = enabled;
@@ -77,9 +81,11 @@ export function createAutoSyncToggle(deps: AutoSyncToggleDeps): AutoSyncToggle {
           // Refused without a prompt: reads as not granted.
         }
         // A declined prompt must untick the checkbox again.
+        if (run !== revision) return;
         toggle.checked = granted;
         if (granted) {
           await deps.setAutoSync(true);
+          if (run !== revision) return;
           apply(true);
         } else {
           status = COPY.autoSyncDenied;
@@ -135,11 +141,13 @@ export function createAutoSyncToggle(deps: AutoSyncToggleDeps): AutoSyncToggle {
     },
 
     async reconcile(): Promise<void> {
+      if (inFlight) return;
+      const run = ++revision;
       const [storedOn, hasTabs] = await Promise.all([
         deps.getAutoSync(),
         deps.permissions.contains(TABS),
       ]);
-      if (inFlight) return;
+      if (run !== revision) return;
       apply(storedOn && hasTabs);
       // Stored on, but the grant was revoked outside the panel: reset.
       if (storedOn && !hasTabs) await deps.setAutoSync(false);
@@ -147,6 +155,7 @@ export function createAutoSyncToggle(deps: AutoSyncToggleDeps): AutoSyncToggle {
 
     async permissionsRemoved(perms): Promise<void> {
       if (!hasPermission(perms, 'tabs')) return;
+      revision += 1;
       // Detach before any await so no tab event slips in after the revoke.
       apply(false);
       await deps.setAutoSync(false);

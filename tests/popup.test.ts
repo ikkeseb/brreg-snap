@@ -401,6 +401,25 @@ describe('popup controller — search view, error, refresh', () => {
     expect(document.activeElement).not.toBe(first);
   });
 
+  it('«Oppdater» finishing its cache clear leaves a newer search in place', async () => {
+    const clear = deferred<void>();
+    mocks.invalidateCache.mockReturnValueOnce(clear.promise);
+    await boot();
+    await waitState('result');
+    byText('Oppdater')!.click();
+    expect(mocks.invalidateCache).toHaveBeenCalledWith('984851006');
+    document.querySelector<HTMLButtonElement>('.mast .icon-btn')!.click();
+    await waitState('empty');
+    const input = document.querySelector<HTMLInputElement>('input[type="search"]')!;
+    input.value = 'bank';
+
+    clear.resolve();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(state()).toBe('empty');
+    expect(document.activeElement).toBe(input);
+    expect(input.value).toBe('bank');
+  });
+
   it('a withheld data.brreg.no grant is said under the answer with «Gi tilgang», which asks and reloads', async () => {
     mocks.loadCompany.mockResolvedValueOnce({ ...company(enhetDnb, { rollegrupper: [] }), konsern: null, noHostAccess: true });
     const browser = await boot();
@@ -469,6 +488,26 @@ describe('popup controller — search view, error, refresh', () => {
       host: 'www.dnb.no',
       method: 'host-auto',
     });
+  });
+
+  it('a late panel check for the site cannot overwrite a newer manual pick', async () => {
+    loadByOrgnr();
+    mocks.getRecent.mockResolvedValue([{ orgnr: '915330193', navn: enhetKonkurs.navn, ts: 1 }]);
+    const first = deferred<boolean>();
+    mocks.sidebar.isOpen.mockReturnValueOnce(first.promise).mockResolvedValue(true);
+    const { runtime } = await boot();
+    await waitState('result');
+    document.querySelector<HTMLButtonElement>('.mast .icon-btn')!.click();
+    await waitState('empty');
+    document.querySelector<HTMLButtonElement>('button.recent')!.click();
+    await waitState('result');
+    expect(document.querySelector('h1')?.textContent).toBe(enhetKonkurs.navn);
+    const pick = expect.objectContaining({ type: 'sync', orgnr: '915330193', method: 'manual' });
+    expect(runtime.sendMessage).toHaveBeenCalledWith(pick);
+
+    first.resolve(true);
+    await new Promise((r) => setTimeout(r, 0));
+    expect(runtime.sendMessage).toHaveBeenLastCalledWith(pick);
   });
 
   it('no address to look up: the empty state, no badge, no site', async () => {

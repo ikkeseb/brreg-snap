@@ -165,7 +165,11 @@ function panelTarget(): PanelTarget {
   return undefined;
 }
 
+// Opening search changes loadRunId but leaves the panel target intact.
+let panelSyncId = 0;
+
 async function syncOpenPanel(msg: PanelMessage): Promise<void> {
+  const syncId = ++panelSyncId;
   // A panel open in this window, opened earlier on a different tab,
   // holds stale data until something tells it to repaint: this
   // message, which the open details page applies in place. It names
@@ -176,7 +180,7 @@ async function syncOpenPanel(msg: PanelMessage): Promise<void> {
   } catch {
     return;
   }
-  await notifyPanel(msg);
+  if (syncId === panelSyncId) await notifyPanel(msg);
 }
 
 function syncSidebar(orgnr: string): void {
@@ -510,18 +514,21 @@ async function forget(): Promise<void> {
 // the answer; the grant then shows on the next open. A popup still
 // open reloads: the failed figures were never cached.
 function grantAccess(): Promise<boolean> {
+  const myRunId = claim();
   return requestBrregAccess(browser.permissions).then((granted) => {
-    if (granted) lastLoad?.(true);
+    if (granted && !stale(myRunId)) lastLoad?.(true);
     return granted;
   });
 }
 
 async function refresh(): Promise<void> {
   if (!currentOrgnr) return;
+  const myRunId = claim();
   // Both the orgnr the site gave (an underenhet's own entry) and the
   // enhet shown, like the panel's «Oppdater».
   const orgnrs = [...new Set([requestedOrgnr, currentOrgnr])].filter((o): o is string => o !== undefined);
   await Promise.all(orgnrs.map((o) => invalidateCache(o)));
+  if (stale(myRunId)) return;
   lastLoad?.('refresh');
 }
 

@@ -144,6 +144,17 @@ afterEach(() => {
 });
 
 describe('manual search', () => {
+  it('removes the previous hits as soon as the user types a different query', async () => {
+    routeBrreg({ [`${API}/enheter/923609016`]: () => json(enhetEquinor) });
+    const { inputEl, type, hits } = setup();
+    await type('923609016');
+    await vi.waitFor(() => expect(hits()).toHaveLength(1));
+
+    inputEl.value = '984851006';
+    inputEl.dispatchEvent(new Event('input'));
+    expect(hits()).toHaveLength(0);
+  });
+
   it('looks a spaced orgnr up directly and shows the company as the hit', async () => {
     routeBrreg({ [`${API}/enheter/923609016`]: () => json(enhetEquinor) });
     const { selected, announced, type, hits } = setup();

@@ -16,7 +16,8 @@
 // field is empty) and keeps the previous DOM aside; Escape or the back
 // bar puts it back untouched — no refetch, the open tab and a
 // half-read page survive (the footer's freshness row steps aside with
-// it). Any paint from the controller discards it.
+// it). A new navigation discards it, but a load already in progress
+// can finish behind the search.
 
 import type { Candidate, RememberedChoice } from '../lib/hostname-search.js';
 import { describeLoadFailure } from '../lib/ui/error-message.js';
@@ -36,7 +37,7 @@ import { buildNotes } from '../lib/view/components/notes.js';
 import { buildOkonomi } from '../lib/view/components/okonomi.js';
 import { buildOversikt } from '../lib/view/components/oversikt.js';
 import { buildPersoner } from '../lib/view/components/personer.js';
-import { renderPicker } from '../lib/view/components/picker.js';
+import { renderPicker, type Picker } from '../lib/view/components/picker.js';
 import {
   buildListSection,
   renderRecents,
@@ -116,6 +117,9 @@ interface SearchAside {
   state: PanelState;
   answer: AnswerAttr;
   backHidden: boolean;
+  // A load or permission repair that finished while the user typed.
+  result?: ResultPaint;
+  showError?: () => void;
 }
 
 const isTabKey = (key: string | undefined): key is TabKey =>
@@ -139,6 +143,7 @@ export function createPanelPainter(
   // that lands after a newer paint is dropped.
   let paintId = 0;
   let shown: Shown | undefined;
+  let picker: Picker | undefined;
   let tabs: Tablist | undefined;
   // Survives across companies, like a static tablist would.
   let selectedTab: TabKey = isTabKey(opts.initialTab) ? opts.initialTab : DEFAULT_TAB;
@@ -155,8 +160,6 @@ export function createPanelPainter(
   // Which side the result of the load in flight comes in from.
   let nav: PanelNav | undefined;
   let aside: SearchAside | undefined;
-  // A heal that came while the search view was open (ResultPaint.heal).
-  let deferredHeal: ResultPaint | undefined;
   // «Tilbake til <name>» when the drill-in's origin is known, and the
   // company it was painted for: a repaint of that company keeps it.
   let backName: string | undefined;
@@ -182,6 +185,8 @@ export function createPanelPainter(
     // Every state paint replaces the dossier.
     tabs?.dispose();
     tabs = undefined;
+    picker?.search.reset();
+    picker = undefined;
   }
 
   // A rebuilt block drops the control a keyboard user was on. Find the
@@ -316,7 +321,7 @@ export function createPanelPainter(
     setBusy(false);
     // «Hentet … · Oppdater» describes the result kept aside, not the
     // search on screen: the footer keeps the attribution only.
-    if (state === 'result') renderFooter(foot, {});
+    if (state === 'result' || state === 'loading') renderFooter(foot, {});
     const id = paintId;
     void deps.getRecent().then((entries) => {
       if (!aside || id !== paintId) return;
@@ -333,8 +338,6 @@ export function createPanelPainter(
     const kept = aside;
     aside = undefined;
     search.reset();
-    const heal = deferredHeal;
-    deferredHeal = undefined;
     if (!restore) return;
     main.replaceChildren(kept.nodes);
     main.dataset.state = kept.state;
@@ -345,8 +348,9 @@ export function createPanelPainter(
     setBusy(kept.state === 'loading');
     watchIdent(shown && state === 'result' ? shown.ident : undefined);
     if (state === 'result') paintFooter();
-    // Back on the result the heal was for: it lands now, focus stays.
-    if (heal && state === 'result' && !heal.isStale()) result({ ...heal, focus: 'none' });
+    if (kept.result && !kept.result.isStale()) result({ ...kept.result, focus: 'none' });
+    else if (kept.showError) kept.showError();
+    else if (state === 'loading') renderFooter(foot, { loading: true });
     roots.search.focus();
   }
 
@@ -582,16 +586,12 @@ export function createPanelPainter(
     });
   }
 
-  // A company result. A heal (ResultPaint.heal) never closes the user's
-  // search: while it is open the heal waits for closeSearch(true).
+  // A search opened over this load or a permission repair stays live.
   function result(paint: ResultPaint): void {
-    if (paint.heal && aside) {
-      deferredHeal = paint;
+    if (aside?.state === 'result' && paint.heal) {
+      aside.result = paint;
       return;
     }
-    paintId += 1;
-    closeSearch(false);
-    lastHost = paint.host;
     const view = buildTrustView({
       company: paint.company,
       method: paint.method,
@@ -601,6 +601,15 @@ export function createPanelPainter(
       ...(paint.remembered ? { remembered: paint.remembered } : {}),
       env: deps.env,
     });
+    if (aside?.state === 'loading') {
+      // Badge the tab now, never on Escape: it may have navigated away.
+      aside.result = { ...paint, tabId: undefined };
+      badge(paint.tabId, view);
+      return;
+    }
+    paintId += 1;
+    closeSearch(false);
+    lastHost = paint.host;
     const orgnr = paint.company.enhet.organisasjonsnummer;
     const kept = orgnr === backOrgnr ? backName : undefined;
     backName = paint.method === 'drill-in' ? (drillFrom ?? kept) : undefined;
@@ -626,7 +635,7 @@ export function createPanelPainter(
 
   // --- the painter -----------------------------------------------------------
 
-  return {
+  const painter: PanelPainter = {
     loading(orgnr, opts): void {
       paintId += 1;
       closeSearch(false);
@@ -649,19 +658,20 @@ export function createPanelPainter(
     // and the footer. The open tab, its scroll position and a search in
     // progress stay.
     provenance({ method, host, remembered, tabId }): void {
-      if (!shown) return;
-      // A heal waiting behind the search keeps its fresh company data
-      // but must land with how the company is reached now.
-      if (deferredHeal) {
-        const { remembered: _old, tabId: _oldTab, ...heal } = deferredHeal;
-        deferredHeal = {
-          ...heal,
+      // A result behind the search keeps its company data but must
+      // land with how the company is reached now.
+      if (aside?.result) {
+        const { remembered: _old, tabId: _oldTab, ...pending } = aside.result;
+        aside.result = {
+          ...pending,
           method,
           host,
           ...(remembered ? { remembered } : {}),
           ...(tabId !== undefined ? { tabId } : {}),
         };
+        if (!shown) return result(aside.result);
       }
+      if (!shown) return;
       const kept = shown;
       lastHost = host;
       const view = buildTrustView({
@@ -700,16 +710,21 @@ export function createPanelPainter(
     },
 
     picker(host, candidates, { focus, tabId }): void {
+      if (picker && host === lastHost) {
+        picker.update(candidates);
+        badge(tabId);
+        return;
+      }
       paintId += 1;
       closeSearch(false);
       shown = undefined;
       lastHost = host;
       watchIdent(undefined);
       setState('picker', 'pick');
-      const painted = paintPicker(host, candidates);
+      picker = paintPicker(host, candidates);
       renderFooter(foot, { reportHref: report(undefined, host) });
       badge(tabId);
-      if (focus) focusElement(painted.firstRow);
+      if (focus) focusElement(picker.firstRow);
     },
 
     empty({ host, degraded, query, focus, tabId }): void {
@@ -767,6 +782,11 @@ export function createPanelPainter(
     },
 
     error(err, { retry, focus, tabId }): void {
+      if (aside?.state === 'loading') {
+        aside.showError = () => painter.error(err, { retry, focus: false });
+        badge(tabId);
+        return;
+      }
       paintId += 1;
       closeSearch(false);
       shown = undefined;
@@ -812,6 +832,7 @@ export function createPanelPainter(
       tabs?.activateByKey(key);
     },
   };
+  return painter;
 
   function paintPicker(host: string, candidates: Candidate[]) {
     // The first row (or «Ingen av disse») clicked wins: a second click

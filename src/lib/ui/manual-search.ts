@@ -147,10 +147,12 @@ export function attachManualSearch(
     if (timer) clearTimeout(timer);
     timer = undefined;
     runId += 1;
+    // Old hits and retry buttons must stop accepting clicks as soon as
+    // the query changes, including during the debounce.
+    opts.resultsEl.replaceChildren();
+    announce('');
     const value = opts.inputEl.value.trim();
     if (value.length < MIN_QUERY_LENGTH) {
-      opts.resultsEl.replaceChildren();
-      announce('');
       opts.onQueryCleared?.();
       return;
     }

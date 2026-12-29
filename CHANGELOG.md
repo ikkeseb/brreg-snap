@@ -15,6 +15,23 @@ Browser-specific lines are prefixed `[chrome]` / `[firefox]`.
   with a website on screen it adds «Registeret vurderer ikke
   nettstedet.»: the green check is about the company, never the site.
 
+### Fixed
+
+- The panel keeps the most recent company picked in the popup even
+  when an earlier check for an open panel finishes last.
+- Changing a search immediately clears the old hits and retry button.
+- A slow company lookup no longer closes a search started in the
+  panel while the lookup was running.
+- «Oppdater» in the popup no longer interrupts a newer search.
+- A repeat lookup on the same site updates the suggested companies
+  and their keyboard shortcuts without clearing a search.
+- Revoking tab access keeps «Auto-oppdater» off even if an earlier
+  permission check finishes later.
+- Økonomi names the years with losses when a year is missing from
+  the comparison.
+- Økonomi keeps a filed report neutral when the company is bankrupt,
+  deleted or under compulsory dissolution.
+
 ## [1.6.5] — 2026-12-06
 
 ### Changed

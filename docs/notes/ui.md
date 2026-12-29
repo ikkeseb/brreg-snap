@@ -151,7 +151,7 @@ negative → `.num--neg`, nowrap → `.nw`), `section(label, count?)`,
 | `personer.ts` | `buildPersoner(groups \| 'failed', {onDrill})`, `buildEntityRow(name, note, onOpen, {nameNode})` | `section > div.person(--gone) > b + span.person__role`; `button.entity-row > b + small + svg.icon` |
 | `okonomi.ts` | `buildOkonomi(OkonomiView, {onGrant}?)` | `section[data-tone] > div.fig-head > h2 + span.cap` · `p.fig-status` · `div.figs > h3.fig-group + dl > div.fig-row(--total)[data-tone] > dt + dd > span.fig-row__unit` · `div.equity > .equity__track[aria-hidden] > .equity__fill` (`--share`) + `.equity__legend` (read: the only place Gjeld is said) · `div.trend > h3.fig-group.trend__head (+ `span.trend__cur` when no head above names the currency) + table.trend__table[aria-labelledby] > thead (years) + tbody > tr > th[scope=row][aria-label] (label, a space, `span.fig-row__unit`) + td (number only, `.num--neg`, `span.trend__comma`; `[title][aria-label]` on a «<0,1» cell)` + `p.trend__read` × rows (§ okonomi-trend) · `p.honest`. With no latest figures the section is `section__text` lines, then the same trend and honest line; with the data.brreg.no grant withheld, `p.section__act > button.btn.btn--sm` «Gi tilgang» (`aria-disabled` while the prompt is open; `docs/notes/permissions-model.md` § withheld-host-permission) · Dokumenter: `div.doc-row > .years`, `div.ext-row` |
 | `enheter.ts` | `buildEnheter(EnheterView, parentName, {onDrill, copy, announce})`, `KONSERN_CHILDREN_SHOWN` = 20 | Konsern: `ul.konsern-path > li` (`--depth`) with `.entity-row(--self)`; `p.konsern-sub.cap` + `ul > li > button.entity-row` (hidden past 20, `p.show-all`). Underenheter: `p.units-count`, `ul > li.unit(--gone) > span.unit__text > .unit__name + .unit__meta` + `button.orgnr.orgnr--sm`; the org.nr is a right column, and below 340 px the row stacks name, org.nr, meta (`.unit__text` is `display: contents`, the meta reordered after the button; the DOM still reads name, meta, button) |
-| `picker.ts` | `renderPicker(container, {site, candidates}, {onPick, onNone, onSearchSelect, announce})` → `{heading, firstRow, input, search}` | `div.pick-head > h1 + p`; `ol.picker > li > button.pick[aria-keyshortcuts] > span.kbd + span > .pick__name + .pick__sub + span.pick__right > span.evidence(--strong hjemmeside \| --weak underside / navnetreff) + (.status-mark \| «N ansatte»)` (the chip on the name's line in every row, what the row adds under it); `button.pick.pick--none > span.kbd + span.pick__label`; `div.pick-search > label.field-label + label.search--lg` (empty: the rows already are the search for the site's name, and a filled box with no hits under it reads as a search that found nothing). Digit keys 1–4 / 0 on one document listener per document (§ lifecycle below). `pickerHead` words the head by what the rows are: no row with the site registered («Fant ikke selskapet bak …»), one row that has it («Står dette selskapet bak …?»), several that have it, or one among name matches («Mulige selskaper bak …»); every evidence chip has a `title` |
+| `picker.ts` | `renderPicker(container, {site, candidates}, {onPick, onNone, onSearchSelect, announce})` → `{heading, firstRow, input, search, update}` | `div.pick-head > h1 + p`; `ol.picker > li > button.pick[aria-keyshortcuts] > span.kbd + span > .pick__name + .pick__sub + span.pick__right > span.evidence(--strong hjemmeside \| --weak underside / navnetreff) + (.status-mark \| «N ansatte»)` (the chip on the name's line in every row, what the row adds under it); `button.pick.pick--none > span.kbd + span.pick__label`; `div.pick-search > label.field-label + label.search--lg` (empty: the rows already are the search for the site's name, and a filled box with no hits under it reads as a search that found nothing). Digit keys 1–4 / 0 on one document listener per document (§ lifecycle below). `pickerHead` words the head by what the rows are: no row with the site registered («Fant ikke selskapet bak …»), one row that has it («Står dette selskapet bak …?»), several that have it, or one among name matches («Mulige selskaper bak …»); every evidence chip has a `title` |
 | `search.ts` | `buildSearchField` (one placeholder for every field, the masthead's too: «Navn eller org.nr»; no engine clear «×»; Escape is in the a11y contract below), `buildEntryRow`, `searchPainter`, `buildListSection(head)`, `renderRecents`, `renderSearchView(container, data, handlers)` | `div.empty > h1 + p + label.search--lg + p.hint`; a failed host check (degraded) leads with the error band instead of the h1 (its head is the answer; popup: focus lands on its h2), then one line «Søk etter et selskap i stedet.» and the field, in the panel the same band over «… i feltet over …»; `section.section > h3.section__head + ul.results \| ul > li > button.recent > span.recent__name > b (+ .status-mark, .recent__sub) + span.recent__on`; `li.results__note`; `button.back > svg.icon + b` |
 | `skeleton.ts` | `buildSkeleton(surface, {kobling})`, `renderSkeleton` | the loaded geometry with real labels and `.sk.sk--*` values, `aria-hidden`; `main` is `inert` + `aria-busy` meanwhile. The panel's ledger has the Kobling row only when the result will (`koblingInPlay`, `src/lib/trust/kobling.ts`); the popup keeps five rows (næring fills in). The popup paints it as soon as it has read the tab's host, before the resolution cascade's network round trip |
 | `live.ts` | `liveRegionOf(el)` → `{el, announce}`, `focusElement(target)` | the one `p.sr-only[aria-live=polite]` per document; `focusElement` gives a heading `tabindex=-1` |
@@ -377,8 +377,10 @@ back bar puts everything back untouched — no refetch, the open tab, a
 half-read page and the picker's digit keys survive (the picker's key
 listener bails while its list is detached instead of removing itself;
 one listener per document, replaced by the next picker rendered).
-Any paint from the controller discards the aside. The popup has the
-same view (`{kind:'search'}` in `paintEmpty`) painted over its state,
+A new navigation discards the aside. If the search opened over a
+company load, its result or error waits behind the search until Escape
+or Back. The toolbar badge still updates when the load finishes.
+The popup paints the same view (`{kind:'search'}` in `paintEmpty`) over its state,
 with `repaint` as the way back: the head «Søk i Brønnøysundregistrene»,
 the field and its hint, no sub line (the placeholder says what to
 type).
@@ -432,14 +434,16 @@ One sentence per row, read for the period the heading names:
   A middle year that leaves the ends' range by
   more than a tenth of the larger end is named: «Driftsinntekter ned
   26 %, høyest i 2024.»
-- Årsresultat with a loss, first match wins: every year a loss («i
+- Årsresultat with a loss, first match wins: a loss in every calendar
+  year of the span («i
   underskudd begge år, like stort / omtrent like stort / større sist /
   mindre sist», or «alle år, størst i 2024» for a deep middle); one
   clean sign change («snudde fra underskudd til overskudd i 2025»; the
   year only when the held years either side are back to back, else no
   year); profit at both ends with a loss between («opp 12 %, men underskudd i
   2024»); otherwise the loss years («Årsresultat: underskudd i 2023 og
-  2025.»).
+  2025.»). That last rule also covers losses on either side of a gap
+  in the table, including a year filed in a different currency.
 
 The honest line under it, a plain sentence like the trend's (no glyph:
 it has no tone), takes the trend's span («Åpne data dekker

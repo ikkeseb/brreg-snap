@@ -21,7 +21,10 @@ worker isn't woken on every tab switch either.
 
 The toggle, an external revoke (`permissions.onRemoved`) and a flip in
 another window's panel (`storage.onChanged`) attach / detach the
-listeners live. `onUpdated` follows only URL changes of the active tab
+listeners live. The listeners for permission and settings changes are
+registered before reading the initial state. A revoke invalidates any
+pending read or grant so it cannot reattach the watcher.
+`onUpdated` follows only URL changes of the active tab
 in this window: `followsUpdate` is the gate on both engines, and only
 Firefox also gets a registration filter (Chrome throws on one; see
 `docs/notes/platform.md` § onupdated-filter).
@@ -142,13 +145,16 @@ runs return silently after every await — including the error path.
 ## A sync or tab event for what's on screen keeps it
 
 `sameView` compares the incoming view with the settled one (company by
-orgnr, picker / empty state by host; an empty state that carries a
+orgnr, picker by host and displayed rows, empty state by host and
+degraded flag; an empty state that carries a
 search query never matches, since the user asked for that search). A
 match keeps the rendered
 content — no skeleton, scroll, focus, open tab and «Data hentet» stamp
 stay put, a half-typed manual search survives — and only refreshes the
 footer host, method and history entry. Auto-sync fires on every URL
 change of the active tab, most of which stay on the same company.
+If a retry changes the picker rows on the same host, the panel updates
+the rows and their digit shortcuts in place, preserving a manual search.
 
 <!-- SECTION: background-repaint-etiquette -->
 ## Background repaints must not steal focus or lie in the footer

@@ -119,7 +119,10 @@ export function trendRead(
     return COPY.trendSentence(label, moved(first.value, last.value), middleAside(first, last, middle, false));
   }
   if (losses.length === points.length) {
-    if (points.length < cells.length) return COPY.trendLossYears(label, COPY.yearList(losses.map((p) => p.year)));
+    // A whole column can be absent, e.g. a filing in another currency.
+    if (points.length !== Number(last.year) - Number(first.year) + 1) {
+      return COPY.trendLossYears(label, COPY.yearList(losses.map((p) => p.year)));
+    }
     const a = Math.abs(first.value);
     const b = Math.abs(last.value);
     const aside =

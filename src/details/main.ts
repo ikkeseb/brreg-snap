@@ -140,7 +140,6 @@ function main(): void {
               },
             }),
     });
-    await autoSync.reconcile();
     // A revoke outside the panel (about:addons): detach and untick live.
     browser.permissions.onRemoved.addListener((perms) => {
       void autoSync.permissionsRemoved(perms);
@@ -150,6 +149,7 @@ function main(): void {
       if (areaName !== 'local' || !(AUTO_SYNC_STORAGE_KEY in changes)) return;
       void autoSync.reconcile();
     });
+    await autoSync.reconcile();
   }
 
   // Messages from the popup (sync after it resolved the tab, no-match

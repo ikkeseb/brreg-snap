@@ -224,6 +224,27 @@ describe('switching off, revokes and other windows', () => {
     expect(state.status).toBeNull();
   });
 
+  it('a late grant read cannot restart the watcher after a revoke', async () => {
+    const { autoSync, permissions, state, watcher, toggle } = setup({
+      storedOn: true,
+      granted: true,
+    });
+    // Another panel switched on. The browser sampled the old grant,
+    // but its response reaches us after both off notifications.
+    const grant = deferred<boolean>();
+    permissions.contains.mockReturnValueOnce(grant.promise);
+    const enabling = autoSync.reconcile();
+    state.granted = false;
+    await autoSync.permissionsRemoved({ permissions: ['tabs'] });
+    await autoSync.reconcile(); // storage.onChanged for the reset
+    grant.resolve(true);
+    await enabling;
+
+    expect(watcher.attach).not.toHaveBeenCalled();
+    expect(toggle.checked).toBe(false);
+    expect(state.storedOn).toBe(false);
+  });
+
   it('ignores the removal of other permissions', async () => {
     const { autoSync, log, toggle } = await enabled();
     await autoSync.permissionsRemoved({ origins: ['https://example.com/*'] });

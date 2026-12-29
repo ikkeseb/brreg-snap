@@ -418,7 +418,7 @@ export function createPanelController(deps: ControllerDeps): PanelController {
   // The view is already on screen. A company keeps its rendered result
   // (no skeleton, scroll and focus stay put); only how it was reached —
   // the footer host and the «Feil bedrift?» method — is refreshed. A
-  // picker or empty state for the same host is left alone, including a
+  // matching picker or empty state is left alone, including a
   // half-typed manual search; only a newly followed tab's badge is
   // cleared (`movedTab`).
   function keepView(view: PanelView, movedTab: boolean): void {

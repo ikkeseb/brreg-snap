@@ -119,7 +119,8 @@ the fetch and counts as a failure like any other (no retries).
 `src/lib/ui/manual-search.ts` (shared by popup and sidebar) uses a
 monotonic `runId` token to drop stale search results when
 the user keeps typing — the network can land calls out of order
-otherwise. Don't simplify it away.
+otherwise. Changing the query clears the old rows immediately, since
+a retry or selection on those rows would still act on the old query.
 
 <!-- SECTION: load-runid -->
 ## Load-run-id guards
@@ -137,5 +138,7 @@ it (`claim()` / `stale(id)`): a load, `init` before the tab resolves,
 before the stored choice lands), and `showEmpty` / `showError` before
 their storage reads — so opening the search view over a load keeps the
 load from painting over it (Escape then re-runs the load), and a pick
-made from the search wins over a host lookup that lands late. Keep
-both.
+made from the search wins over a host lookup that lands late. Refresh
+and the host grant check the same token before reloading. Panel
+messages have their own sequence across the asynchronous open check:
+opening search alone leaves the intended panel target unchanged.

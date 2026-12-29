@@ -214,6 +214,20 @@ describe('buildTrustView — a name guess', () => {
 });
 
 describe('buildTrustView — danger statuses', () => {
+  it('keeps a current filing neutral in Økonomi as well as the ledger under konkurs', () => {
+    const data = equinor();
+    const v = view({
+      company: { ...data, enhet: { ...data.enhet, konkurs: true } },
+      surface: 'panel',
+    });
+    expect(v.answer.tone).toBe('danger');
+    expect(v.ledger.find((r) => r.key === 'regnskap')?.tone).toBe('neutral');
+    expect(v.dossier!.okonomi.figures).toMatchObject({
+      kind: 'figures',
+      status: { tone: 'neutral' },
+    });
+  });
+
   it('stamps a konkurs with the bostyrer and points the status row at kunngjøringer', () => {
     const v = view({
       company: company(enhetKonkurs, { roller: rollerKonkurs }),
@@ -681,6 +695,16 @@ describe('buildTrustView — the Økonomi trend', () => {
     const o = okonomiOf([selskap('2023-12-31', 10, 1, 'NOK'), selskap('2024-12-31', 10, 1, 'USD'), selskap('2025-12-31', 12, 2, 'USD')]);
     expect(o.trend?.years).toEqual(['2024', '2025']);
     expect(o.trend?.currency).toBeUndefined();
+  });
+
+  it('names the loss years when the period includes a profit in another currency', () => {
+    const o = okonomiOf([
+      selskap('2023-12-31', 100, -4),
+      selskap('2024-12-31', 10, 2, 'USD'),
+      selskap('2025-12-31', 100, -3),
+    ]);
+    expect(o.trend?.years).toEqual(['2023', '2025']);
+    expect(o.trend?.read).toContain('Årsresultat: underskudd i 2023 og 2025.');
   });
 });
 

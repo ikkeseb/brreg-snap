@@ -393,7 +393,7 @@ function figuresOf(latest: KeyFigures, regnskapSignal: Signal | undefined): Okon
     currency: COPY.amountsIn((latest.valuta ?? 'NOK').toUpperCase()),
     status:
       regnskapSignal && regnskapSignal.value === latest.year && regnskapSignal.detail === 'levert'
-        ? { tone: 'ok', text: COPY.filedOk }
+        ? { tone: regnskapSignal.tone, text: COPY.filedOk }
         : {
             tone: filedOk ? 'neutral' : (regnskapSignal?.tone ?? 'neutral'),
             // «Siste innsendte» would contradict the ledger's newer year.

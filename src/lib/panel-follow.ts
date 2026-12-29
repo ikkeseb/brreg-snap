@@ -12,6 +12,7 @@ import {
   type ResolutionMethod,
 } from './resolution-method.js';
 import type { TabContext } from './ui/resolve-tab.js';
+import { primaryStatusFlag } from './ui/flags.js';
 
 // --- load token -------------------------------------------------------
 //
@@ -92,6 +93,19 @@ export function viewFromHostSearch(
   return { kind: 'empty', host, degraded: !detailed.complete };
 }
 
+// A partial search can have more matches on retry. Compare what the
+// picker displays, in shortcut order, even when the host hasn't changed.
+function sameRows(a: Candidate[], b: Candidate[]): boolean {
+  return a.length === b.length && a.every((row, i) => {
+    const next = b[i]!;
+    return row.organisasjonsnummer === next.organisasjonsnummer &&
+      row.evidence === next.evidence && row.navn === next.navn &&
+      row.naeringskode1?.beskrivelse === next.naeringskode1?.beskrivelse &&
+      row.antallAnsatte === next.antallAnsatte &&
+      primaryStatusFlag(row).label === primaryStatusFlag(next).label;
+  });
+}
+
 // Whether `next` is what the panel already shows. The panel then keeps
 // its content (scroll position, focus, the open tab, a half-typed
 // search) instead of repainting through the skeleton — auto-sync fires
@@ -106,7 +120,8 @@ export function sameView(
     case 'company':
       return onScreen.kind === 'company' && onScreen.orgnr === next.orgnr;
     case 'picker':
-      return onScreen.kind === 'picker' && onScreen.host === next.host;
+      return onScreen.kind === 'picker' && onScreen.host === next.host &&
+        sameRows(onScreen.candidates, next.candidates);
     case 'empty':
       // A search request always repaints: the user asked for it, and
       // what's on screen may be a search they have since edited.

@@ -124,9 +124,9 @@ describe('sameView', () => {
     expect(sameView(company, { ...company, orgnr: EQUINOR })).toBe(false);
   });
 
-  it('a picker or empty state is the same by host (and degraded flag)', () => {
-    const picker: PanelView = { kind: 'picker', host: 'a.no', candidates: [] };
-    expect(sameView(picker, { ...picker, candidates: CANDIDATES })).toBe(true);
+  it('keeps equivalent picker rows or an unchanged empty state on the same host', () => {
+    const picker: PanelView = { kind: 'picker', host: 'a.no', candidates: CANDIDATES };
+    expect(sameView(picker, { ...picker, candidates: structuredClone(CANDIDATES) })).toBe(true);
     expect(sameView(picker, { ...picker, host: 'b.no' })).toBe(false);
     const empty: PanelView = { kind: 'empty', host: 'a.no', degraded: false };
     expect(sameView(empty, { kind: 'empty', host: 'a.no' })).toBe(true);
@@ -405,6 +405,24 @@ describe('follower — the view already on screen is kept, not repainted', () =>
 
     follower.follow(companyView(EQUINOR));
     expect(shown).toHaveLength(2);
+  });
+
+  it('shows a new picker option when a same-host navigation retries a partial lookup', async () => {
+    const host = 'example.no';
+    const complete: Candidate[] = [
+      ...CANDIDATES,
+      { ...dnb, organisasjonsnummer: '123456785', navn: 'EXAMPLE AS', evidence: 'navn' },
+    ];
+    const { follower, shown } = makeFollower({
+      resolveTab: vi.fn<FollowerDeps['resolveTab']>()
+        .mockResolvedValueOnce({ host, pickerCandidates: CANDIDATES })
+        .mockResolvedValueOnce({ host, pickerCandidates: complete }),
+    });
+
+    await follower.followTab(1, { url: 'https://example.no/' });
+    await follower.followTab(1, { url: 'https://example.no/about' });
+
+    expect(shown.at(-1)).toEqual({ kind: 'picker', host, candidates: complete });
   });
 
   it('a same-site navigation (tab event) keeps the company, the picker and a half-typed empty state', async () => {

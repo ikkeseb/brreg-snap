@@ -951,6 +951,30 @@ describe('loading, error, empty, picker', () => {
     expect(intents.pick).toHaveBeenCalledTimes(1);
   });
 
+  it('updates picker shortcuts without dropping a search on the same site', () => {
+    const { painter, deps } = setup();
+    const first = { ...(enhetEquinor as Enhet), evidence: 'navn' as const };
+    const second = { ...(enhetKonkurs as Enhet), evidence: 'navn' as const };
+    painter.picker('example.no', [first], { focus: false });
+    const input = q<HTMLInputElement>('.pick-search input')!;
+    input.focus();
+    input.value = 'bank';
+    painter.picker('example.no', [second, first], { focus: false });
+    expect(document.activeElement).toBe(input);
+    expect(q<HTMLInputElement>('.pick-search input')?.value).toBe('bank');
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: '1', bubbles: true }));
+    expect(deps.setPickerChoice).toHaveBeenCalledWith('example.no', second.organisasjonsnummer);
+  });
+
+  it('keeps keyboard focus in the picker when the focused company drops out', () => {
+    const { painter } = setup();
+    const first = { ...(enhetEquinor as Enhet), evidence: 'navn' as const };
+    const second = { ...(enhetKonkurs as Enhet), evidence: 'navn' as const };
+    painter.picker('example.no', [first, second], { focus: true });
+    painter.picker('example.no', [second], { focus: false });
+    expect(document.activeElement).toBe(q('.pick-head h1'));
+  });
+
   it('picker: the choice is persisted before the controller hears of it', async () => {
     const { painter, intents, deps } = setup();
     const candidates = [{ ...(enhetEquinor as Enhet), evidence: 'navn' as const }];
@@ -1115,6 +1139,24 @@ describe('the masthead search view', () => {
     expect(app().dataset.state).toBe('loading');
     expect(app().hasAttribute('inert')).toBe(true);
     expect(app().getAttribute('aria-busy')).toBe('true');
+  });
+
+  it.each(['result', 'error'] as const)('keeps a search typed during a load until Escape reveals its %s', (outcome) => {
+    const { painter, roots, deps } = setup();
+    painter.loading('923609016', { kobling: false });
+    roots.search.value = 'bank';
+    roots.search.dispatchEvent(new Event('input'));
+    if (outcome === 'result') painter.result(resultPaint(equinor(), { tabId: 7 }));
+    else painter.error(new Error('offline'), { focus: true, retry: true, tabId: 7 });
+
+    expect(deps.setBadge).toHaveBeenCalledOnce();
+    expect(roots.search.value).toBe('bank');
+    expect(app().dataset.state).toBe('search');
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(app().dataset.state).toBe(outcome);
+    expect(app().hasAttribute('inert')).toBe(false);
+    // By Escape the tab might have navigated elsewhere.
+    expect(deps.setBadge).toHaveBeenCalledOnce();
   });
 
   it('a search request prefills the field and runs it over the empty state', async () => {
